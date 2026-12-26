@@ -35,9 +35,29 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
+      - name: Install Lean toolchain
+        uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: MathlibBridge
           auto-config: false
-          build: true
-          use-mathlib-cache: true
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Resolve Mathlib dependencies
+        working-directory: MathlibBridge
+        run: lake update
+      - name: Download required Mathlib cache
+        working-directory: MathlibBridge
+        run: >-
+          lake exe cache get
+          Mathlib.ModelTheory.Semantics
+          Mathlib.Combinatorics.SimpleGraph.Maps
+          Mathlib.Algebra.Group.Basic
+          Mathlib.Algebra.Group.Hom.Defs
+          Mathlib.Algebra.Order.Monoid.Defs
+          Mathlib.Algebra.Order.Hom.Monoid
+          Mathlib.CategoryTheory.Types.Basic
+          Mathlib.CategoryTheory.Equivalence
+          Mathlib.Order.CompleteLattice.Defs
+      - name: Build Mathlib bridge
+        working-directory: MathlibBridge
+        run: lake build
