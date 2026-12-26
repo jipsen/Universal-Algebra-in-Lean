@@ -1,5 +1,5 @@
 name = "equational"
-version = "0.14.0"
+version = "0.14.1"
 defaultTargets = ["Equational", "Examples", "Tests"]
 
 [[lean_lib]]
