@@ -8,9 +8,10 @@ authors:
 abstract: "A Lean 4 library for universal algebra and algebraic logic, including equational and relational signatures, automated algebraic class generation, free algebras, congruences, varieties, Horn theories, finite-algebra computations, and Mathlib interoperability."
 version: "0.14.1"
 date-released: "2026-12-26"
+doi: "10.5281/zenodo.25659660"
 license: Apache-2.0
 repository-code: "https://github.com/jipsen/Universal-Algebra-in-Lean"
-url: "https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1"
+url: "https://zenodo.org/records/25659660"
 keywords:
   - universal algebra
   - Lean 4
