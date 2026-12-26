@@ -1,5 +1,11 @@
 # Equational classes for Lean 4 · 0.14.0
 
+[![CI](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml/badge.svg)](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml)
+
+**Companion project:** [CAL-db: Categories, Algebras and Logics](https://github.com/jipsen/CAL-db) is a mathematical knowledge base of algebraic structures, related logics, and categories. This repository develops the complementary Lean 4 infrastructure for formalization; the two projects are maintained separately.
+
+**License:** [Apache License 2.0](LICENSE).
+
 Version 0.14 develops [AM–AT and AX](Extensions.md), including complete residuated lattices of cuts, canonical extensions, bounded maps, atomic HSP, finite search and Mathlib categories.
 
 Version 0.13 develops [AA–AL, mixed signatures and Horn theories](Horn.md), including a separate [Mathlib bridge](MathlibBridge/Bridge.lean).
@@ -16,6 +22,16 @@ Declare the operations and identities of a class once. Lean produces an ordinary
 Version 0.3 adds [free algebras and equational consequence](#free-algebras-and-equational-consequence). For each class, Lean proves that an identity is derivable exactly when its two terms define the same free element, and exactly when it holds in every algebra. The package also includes presentations by generators and relations, compactness and an optional mathlib free–forgetful adjunction.
 
 ## Try it
+
+Clone this repository and enter its root directory:
+
+```sh
+git clone https://github.com/jipsen/Universal-Algebra-in-Lean.git
+cd Universal-Algebra-in-Lean
+lake build
+```
+
+GitHub Actions [CI](.github/workflows/ci.yml) checks the core Lean library, examples, regression tests, Python/Lean interchange tests, and the separate Mathlib bridge on pushes and pull requests.
 
 Run `lake build` in the extracted project directory. This builds the library and checks the examples and regression tests. The project pins Lean 4.37.1 and requires no additional packages. The optional mathlib adapters are outside the default build.
 
