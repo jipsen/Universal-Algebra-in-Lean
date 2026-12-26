@@ -1,6 +1,7 @@
 # Equational classes for Lean 4 · 0.14.1
 
 [![CI](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml/badge.svg)](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25659660.svg)](https://doi.org/10.5281/zenodo.25659660)
 
 **Companion project:** [CAL-db: Categories, Algebras and Logics](https://github.com/jipsen/CAL-db) is a mathematical knowledge base of algebraic structures, related logics, and categories. This repository develops the complementary Lean 4 infrastructure for formalization; the two projects are maintained separately.
 
@@ -29,7 +30,7 @@ If you use this library in a paper, thesis, mathematical formalization, or softw
 
 ### Recommended citation (version 0.14.1)
 
-> Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.14.1) [Computer software]. GitHub. https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1
+> Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.14.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25659660
 
 **BibTeX**
 
@@ -39,10 +40,14 @@ If you use this library in a paper, thesis, mathematical formalization, or softw
   title        = {Universal Algebra in Lean},
   year         = {2026},
   version      = {0.14.1},
-  howpublished = {\url{https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1}},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25659660},
+  url          = {https://doi.org/10.5281/zenodo.25659660},
   note         = {Computer software, Lean 4.37.1}
 }
 ```
+
+The archived source code is available at [Zenodo](https://zenodo.org/records/25659660); the corresponding [GitHub release](https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1) contains the same version.
 
 ### Citing a development revision or individual formalization
 
