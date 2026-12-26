@@ -1,0 +1,5 @@
+[
+  {"variables":2,"premises":[[["c"],["d"]]],"goal":[0,1]},
+  {"variables":2,"premises":[[0,1]],"goal":[1,0]},
+  {"variables":2,"premises":[],"goal":[0,1]}
+]

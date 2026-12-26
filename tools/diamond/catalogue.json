@@ -1,0 +1,59 @@
+[
+  {
+    "size": 1,
+    "operations": [
+      {
+        "symbol": "c",
+        "arity": 0,
+        "values": [
+          0
+        ]
+      },
+      {
+        "symbol": "d",
+        "arity": 0,
+        "values": [
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "size": 2,
+    "operations": [
+      {
+        "symbol": "c",
+        "arity": 0,
+        "values": [
+          0
+        ]
+      },
+      {
+        "symbol": "d",
+        "arity": 0,
+        "values": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "size": 2,
+    "operations": [
+      {
+        "symbol": "c",
+        "arity": 0,
+        "values": [
+          0
+        ]
+      },
+      {
+        "symbol": "d",
+        "arity": 0,
+        "values": [
+          0
+        ]
+      }
+    ]
+  }
+]

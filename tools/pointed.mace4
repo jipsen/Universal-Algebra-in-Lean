@@ -1,0 +1,2 @@
+interpretation(2, [], [function(c,[0]),function(d,[1])]).
+interpretation(2, [], [function(c,[0]),function(d,[0])]).

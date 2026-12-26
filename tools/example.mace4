@@ -1,0 +1,5 @@
+interpretation(3, [number=1], [
+ function(c, [0]),
+ function(f(_), [1,0,2]),
+ function(*(_,_), [0,1,2, 0,1,2, 2,0,1])
+]).

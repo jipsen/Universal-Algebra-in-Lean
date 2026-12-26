@@ -1,0 +1,61 @@
+[
+  {
+    "pairs": [
+      []
+    ],
+    "covers": [],
+    "cmi": [],
+    "member": true,
+    "rsi": false,
+    "distributive": true,
+    "nonprime": null
+  },
+  {
+    "pairs": [
+      [],
+      [
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "covers": [
+      [
+        0,
+        1
+      ]
+    ],
+    "cmi": [
+      0
+    ],
+    "member": true,
+    "rsi": true,
+    "distributive": true,
+    "nonprime": null
+  },
+  {
+    "pairs": [
+      [],
+      [
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "covers": [
+      [
+        0,
+        1
+      ]
+    ],
+    "cmi": [
+      0
+    ],
+    "member": true,
+    "rsi": true,
+    "distributive": true,
+    "nonprime": null
+  }
+]

@@ -1,0 +1,4 @@
+digraph Hasse {
+  rankdir=BT;
+  v0 [label="0"];
+}

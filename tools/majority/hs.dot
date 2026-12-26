@@ -1,0 +1,7 @@
+digraph Hasse {
+  rankdir=BT;
+  v0 [label="A0 (2)"];
+  v1 [label="A1 (2)"];
+  v2 [label="A2 (3)"];
+  v0 -> v2;
+}

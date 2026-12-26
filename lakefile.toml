@@ -1,0 +1,14 @@
+name = "equational"
+version = "0.14.0"
+defaultTargets = ["Equational", "Examples", "Tests"]
+
+[[lean_lib]]
+name = "Equational"
+
+[[lean_lib]]
+name = "Examples"
+roots = ["Examples.Bands", "Examples.Transfers", "Examples.OrderedGroups", "Examples.BandQuotient", "Examples.Residues", "Examples.FreeBands", "Examples.Presentation", "Examples.FiniteSI", "Examples.ResiduatedCatalogue"]
+
+[[lean_lib]]
+name = "Tests"
+roots = ["Tests.Extensions", "Tests.Horn", "Tests.Products", "Tests.Rejections", "Tests.Morphisms", "Tests.Free", "Tests.Lattices", "Tests.Relative", "Tests.Subdirect", "Tests.TermConditions", "Tests.Finite", "Tests.Quasi", "Tests.QuasiDevelopment", "Tests.Admissibility"]
