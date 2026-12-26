@@ -21,6 +21,35 @@ Declare the operations and identities of a class once. Lean produces an ordinary
 
 Version 0.3 adds [free algebras and equational consequence](#free-algebras-and-equational-consequence). For each class, Lean proves that an identity is derivable exactly when its two terms define the same free element, and exactly when it holds in every algebra. The package also includes presentations by generators and relations, compactness and an optional mathlib free–forgetful adjunction.
 
+## How to cite
+
+If you use this library in a paper, thesis, mathematical formalization, or software project, please cite the version of the software you used. The citation metadata is maintained in [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button offers formatted citations.
+
+### Recommended citation (version 0.14.0)
+
+> Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.14.0) [Computer software]. GitHub. https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.0
+
+**BibTeX**
+
+```bibtex
+@misc{Jipsen2026UniversalAlgebraLean,
+  author       = {Jipsen, Peter},
+  title        = {Universal Algebra in Lean},
+  year         = {2026},
+  version      = {0.14.0},
+  howpublished = {\url{https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.0}},
+  note         = {Computer software, Lean 4.37.1}
+}
+```
+
+### Citing a development revision or individual formalization
+
+For reproducibility, identify the Git commit (or release tag), the Lean version, and, where relevant, the Lean module and declaration name. For work based on the development branch rather than a release, replace the release URL in the citation with the commit permalink and record the date accessed. GitHub's `y` keyboard shortcut turns a file URL into a commit-specific permalink.
+
+### Related mathematical database
+
+If your work also uses the definitions, class relationships, or finite-algebra data from [CAL-db: Categories, Algebras and Logics](https://github.com/jipsen/CAL-db), cite CAL-db separately using its [citation guidance](https://github.com/jipsen/CAL-db#how-to-cite).
+
 ## Try it
 
 Clone this repository and enter its root directory:
