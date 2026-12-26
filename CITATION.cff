@@ -6,11 +6,11 @@ authors:
   - family-names: Jipsen
     given-names: Peter
 abstract: "A Lean 4 library for universal algebra and algebraic logic, including equational and relational signatures, automated algebraic class generation, free algebras, congruences, varieties, Horn theories, finite-algebra computations, and Mathlib interoperability."
-version: "0.14.0"
+version: "0.14.1"
 date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/jipsen/Universal-Algebra-in-Lean"
-url: "https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.0"
+url: "https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1"
 keywords:
   - universal algebra
   - Lean 4
