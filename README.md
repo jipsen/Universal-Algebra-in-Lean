@@ -1,10 +1,12 @@
-# Equational classes for Lean 4 · 0.14.0
+# Equational classes for Lean 4 · 0.14.1
 
 [![CI](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml/badge.svg)](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml)
 
 **Companion project:** [CAL-db: Categories, Algebras and Logics](https://github.com/jipsen/CAL-db) is a mathematical knowledge base of algebraic structures, related logics, and categories. This repository develops the complementary Lean 4 infrastructure for formalization; the two projects are maintained separately.
 
 **License:** [Apache License 2.0](LICENSE).
+
+Version 0.14.1 adds corrected continuous integration and citation metadata; the mathematical source is unchanged from version 0.14.0.
 
 Version 0.14 develops [AM–AT and AX](Extensions.md), including complete residuated lattices of cuts, canonical extensions, bounded maps, atomic HSP, finite search and Mathlib categories.
 
@@ -25,9 +27,9 @@ Version 0.3 adds [free algebras and equational consequence](#free-algebras-and-e
 
 If you use this library in a paper, thesis, mathematical formalization, or software project, please cite the version of the software you used. The citation metadata is maintained in [CITATION.cff](CITATION.cff); GitHub's **Cite this repository** button offers formatted citations.
 
-### Recommended citation (version 0.14.0)
+### Recommended citation (version 0.14.1)
 
-> Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.14.0) [Computer software]. GitHub. https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.0
+> Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.14.1) [Computer software]. GitHub. https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1
 
 **BibTeX**
 
@@ -36,8 +38,8 @@ If you use this library in a paper, thesis, mathematical formalization, or softw
   author       = {Jipsen, Peter},
   title        = {Universal Algebra in Lean},
   year         = {2026},
-  version      = {0.14.0},
-  howpublished = {\url{https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.0}},
+  version      = {0.14.1},
+  howpublished = {\url{https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.14.1}},
   note         = {Computer software, Lean 4.37.1}
 }
 ```
