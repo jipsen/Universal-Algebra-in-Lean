@@ -1,7 +1,6 @@
-# Foundation consolidation (0.15.0 development)
+# Foundation consolidation in v0.15.0
 
-This is a source/API refactoring of the Lean 4.37.1 library, not a new
-Zenodo release. The published v0.14.1 remains citable at its existing DOI.
+This guide covers changes from v0.14.1 for Lean 4.37.1.
 
 | Area | Common foundation | Specialized interfaces |
 |---|---|---|
@@ -52,5 +51,4 @@ translation allows future reuse without a wholesale breaking rewrite.
 The public variety/theory structures are retained for their named
 projections. The generic closure system supplies the actual concept
 lattice and satisfaction Galois connections. Mathlib interoperability
-remains a separate optional package. No enumerated catalogue or published
-release metadata is changed.
+remains a separate optional package. The enumerated catalogues are unchanged.
