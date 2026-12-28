@@ -1,6 +1,6 @@
 import Tests.Horn.Horn
-import Equational.Finite.HornExport
-open Equational.Horn Equational.Horn.Finite
+import UniversalAlgebra.Finite.HornExport
+open UniversalAlgebra.Horn UniversalAlgebra.Horn.Finite
 
 def main (args : List String) : IO Unit := do
   match args with

@@ -1,8 +1,8 @@
-import Equational.Finite.Compute
-import Equational.Malcev.Day
+import UniversalAlgebra.Finite.Compute
+import UniversalAlgebra.Malcev.Day
 
 namespace Examples.FiniteSI
-open Equational Equational.Search Equational.Birkhoff Equational.Conditions
+open UniversalAlgebra UniversalAlgebra.Search UniversalAlgebra.Birkhoff UniversalAlgebra.Conditions
 
 inductive Sig : Nat → Type
   | m : Sig 3

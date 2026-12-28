@@ -1,4 +1,4 @@
-import Equational
+import UniversalAlgebra
 
 /-!
 # A lattice-ordered group in a purely equational signature

@@ -99,8 +99,8 @@ def catalogue():
                        monolith=mon[0] if mon else None,congruences=cons,**record(a))
 
 def lean(rows):
-    out = ['import Equational.Structures.ResiduatedLattice','import Equational.Finite.Compute',
-           'namespace RL5','open Equational Equational.ResiduatedLattice Equational.Search',
+    out = ['import UniversalAlgebra.Structures.ResiduatedLattice','import UniversalAlgebra.Finite.Compute',
+           'namespace RL5','open UniversalAlgebra UniversalAlgebra.ResiduatedLattice UniversalAlgebra.Search',
            'def checks : Checks Sym := symbols ⟨[⟨0,.unit⟩,⟨2,.meet⟩,⟨2,.join⟩,⟨2,.mul⟩,⟨2,.ldiv⟩,⟨2,.rdiv⟩],by rintro ⟨_,s⟩; cases s <;> simp⟩',
            '''
 structure Entry where

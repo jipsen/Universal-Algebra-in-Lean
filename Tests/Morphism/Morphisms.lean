@@ -36,7 +36,7 @@ example (θ : Band.Con A) {x y u v : A} (h : θ.r x u) (k : θ.r y v) :
 
 example (R : A → A → Prop) (f : Band.Hom A B) (h : ∀ ⦃x y⦄, R x y → f x = f y) :
     Band.Hom (Band.Quotient (Band.Con.generated R)) B :=
-  Band.lift (Band.Con.generated R) f ((Equational.Congruence.generated_le_iff R f.ker).mpr h)
+  Band.lift (Band.Con.generated R) f ((UniversalAlgebra.Congruence.generated_le_iff R f.ker).mpr h)
 
 section Category
 variable {X Y Z : Band.Alg.{u}}
@@ -46,7 +46,7 @@ example (f : Band.category.Hom X Y) (x y : X) : f (x * y) = f x * f y :=
   (Band.Alg.toHom f).map_mul x y
 example (f : Band.Hom X Y) : Band.Alg.toHom (Band.Alg.ofHom f) = f := rfl
 example (f : Band.category.Hom Z X) (g : Band.category.Hom Z Y) :
-    (Equational.Algebra.fst X Y).comp (Equational.Algebra.pair f g) = f := rfl
+    (UniversalAlgebra.Algebra.fst X Y).comp (UniversalAlgebra.Algebra.pair f g) = f := rfl
 end Category
 
 end Morphisms

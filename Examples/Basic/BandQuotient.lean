@@ -32,7 +32,7 @@ def sameFirst (A : Type u) (B : Type v) [Band A] [Band B] : Band.Con (A × B) :=
       rw [hx, hy])
 
 theorem sameFirst_eq_ker : sameFirst A B = (first A B).ker :=
-  Equational.Congruence.ext (fun _ _ => Iff.rfl)
+  UniversalAlgebra.Congruence.ext (fun _ _ => Iff.rfl)
 
 example (x y : A × B) :
     Band.mkQ (sameFirst A B) x = Band.mkQ (sameFirst A B) y ↔ x.1 = y.1 :=
@@ -55,7 +55,7 @@ example (q : Band.Quotient (sameFirst A B)) : q * q = q := Band.idem q
 
 -- A chosen b makes the first projection onto, even without an Inhabited instance.
 noncomputable def firstIso (b : B) :
-    Equational.Iso (first A B).ker.quotientModel (Band.toModel (inferInstance : Band A)) :=
+    UniversalAlgebra.Iso (first A B).ker.quotientModel (Band.toModel (inferInstance : Band A)) :=
   (first A B).firstIso (fun x => ⟨(x, b), rfl⟩)
 
 -- We can also ask for the smallest congruence containing a relation.
@@ -63,11 +63,11 @@ def identify (x y : A) : Band.Con A :=
   Band.Con.generated (fun u v => u = x ∧ v = y)
 
 example (x y : A) : Band.mkQ (identify x y) x = Band.mkQ (identify x y) y :=
-  (Band.mkQ_eq_mkQ _).mpr (Equational.Congruence.subset_generated
+  (Band.mkQ_eq_mkQ _).mpr (UniversalAlgebra.Congruence.subset_generated
     (Band.toModel (inferInstance : Band A)) (fun u v => u = x ∧ v = y) ⟨rfl, rfl⟩)
 
 -- The same maps are morphisms of the bundled category.
-example {X Y : Band.Alg} (f : Equational.Algebra.Hom X Y) :
+example {X Y : Band.Alg} (f : UniversalAlgebra.Algebra.Hom X Y) :
     Band.Alg.ofHom (Band.Alg.toHom f) = f := rfl
 
 example {D E : Type u} [Band D] [Band E] (f : Band.Hom D E) :

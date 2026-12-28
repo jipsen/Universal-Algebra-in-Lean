@@ -1,7 +1,7 @@
-import Equational
+import UniversalAlgebra
 
 namespace Tests.Refactor
-open Equational Equational.Birkhoff Equational.CompleteOrder
+open UniversalAlgebra UniversalAlgebra.Birkhoff UniversalAlgebra.CompleteOrder
 
 variable {S : Nat → Type} {n : Nat}
 

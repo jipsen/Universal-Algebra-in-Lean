@@ -1,0 +1,5 @@
+import UniversalAlgebra.Universal.NormalForm
+import UniversalAlgebra.Universal.Lattice
+import UniversalAlgebra.Universal.Hierarchy
+import UniversalAlgebra.Universal.Finite
+import UniversalAlgebra.Universal.Examples

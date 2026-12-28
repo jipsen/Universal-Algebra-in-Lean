@@ -1,5 +1,5 @@
-import Equational
-open Equational Equational.Birkhoff Equational.CompleteOrder
+import UniversalAlgebra
+open UniversalAlgebra UniversalAlgebra.Birkhoff UniversalAlgebra.CompleteOrder
 universe u
 variable {S : Nat → Type u} (K : ClassOf S) (V W : Variety S)
 example : 𝕍 K = ℍ (𝕊 (ℙ K)) := rfl

@@ -1,3 +1,0 @@
-import Equational.Finite.TableIO
-
-/- Compatibility import for v0.16.0. Use Equational.Finite.TableIO. -/

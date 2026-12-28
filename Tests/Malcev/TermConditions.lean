@@ -1,5 +1,5 @@
-import Equational
-open Equational Equational.Conditions Equational.Birkhoff
+import UniversalAlgebra
+open UniversalAlgebra UniversalAlgebra.Conditions UniversalAlgebra.Birkhoff
 namespace Tests.TermConditions
 inductive Sig : Nat → Type
   | vote : Sig 3

@@ -1,6 +1,6 @@
-import Equational
+import UniversalAlgebra
 namespace Tests.Finite
-open Equational Equational.Search Equational.Birkhoff
+open UniversalAlgebra UniversalAlgebra.Search UniversalAlgebra.Birkhoff
 def emptySig : Nat → Type := fun _ => Empty
 def checks : Checks emptySig := symbols ⟨[],by rintro ⟨i,h⟩; cases h⟩
 def plain (n : Nat) : Table emptySig :=

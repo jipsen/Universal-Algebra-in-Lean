@@ -1,11 +1,11 @@
-import Equational.Extension.Canonical
+import UniversalAlgebra.Extension.Canonical
 import Mathlib.Order.CompleteLattice.Defs
 import Mathlib.Order.BoundedOrder.Basic
 import Bridge
 import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.CategoryTheory.Equivalence
 
-namespace Equational.Horn.Mathlib
+namespace UniversalAlgebra.Horn.Mathlib
 open CategoryTheory
 universe s r u
 variable {L : Signature.{s,r}}
@@ -124,4 +124,4 @@ example (X : Type u) [Lattice X] [BoundedOrder X] :
     CompleteLattice (ofBounded X).Canonical := toComplete _
 example {X : Type u} (P : ResiduatedPomonoid X) :
     CompleteLattice (MacNeille.Cut P) := toComplete _
-end Equational.Horn.Mathlib
+end UniversalAlgebra.Horn.Mathlib

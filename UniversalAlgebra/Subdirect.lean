@@ -1,0 +1,3 @@
+import UniversalAlgebra.Subdirect.Basic
+import UniversalAlgebra.Subdirect.Irreducible
+import UniversalAlgebra.Subdirect.Maximal

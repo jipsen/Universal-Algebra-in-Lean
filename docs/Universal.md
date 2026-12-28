@@ -1,6 +1,6 @@
 # Universal classes in Lean 4
 
-Import `Equational.Universal` or `Equational`. Open `Equational.Horn` for mixed
+Import `UniversalAlgebra.Universal` or `UniversalAlgebra`. Open `UniversalAlgebra.Horn` for mixed
 signatures. The existing `Horn.Universal` describes universal **Horn** theories.
 The namespace `Horn.UC` allows multiple conclusions. In both settings
 substructures include isomorphic copies and embeddings reflect relations.
@@ -8,8 +8,8 @@ substructures include isomorphic copies and embeddings reflect relations.
 ## Declaring a class
 
 ```lean
-import Equational.Universal
-open Equational.Horn
+import UniversalAlgebra.Universal
+open UniversalAlgebra.Horn
 universe u
 
 universal class Selector (X : Type u) where
@@ -34,16 +34,16 @@ matrices, use `UC.QF.clauses`. Normalization can grow exponentially.
 
 | Topic | Checked declarations | Source |
 |---|---|---|
-| Clauses | `UniversalClause`, `UC.At`, `UC.Holds`, `UC.Models`, `UC.Laws`, `positive_iff`, `denial_iff` | [Basic](../Equational/Universal/Basic.lean) |
-| Normal form | `UC.QF.embedding`, `UC.QF.clauses_correct` | [Normal form](../Equational/Universal/NormalForm.lean) |
-| Łoś’s theorem | `UC.los_at`, `UC.ultra_holds`, `UC.los_holds` | [Basic](../Equational/Universal/Basic.lean) |
-| Representation | `UC.localMap`, `UC.representation`, `UC.generated` | [Representation](../Equational/Universal/Representation.lean) |
-| Closure | `extensive`, `monotone`, `idempotent`, `least`, `fixed`, `closed_iff` in UC | [Representation](../Equational/Universal/Representation.lean) |
-| Theory lattice | `UC.UniversalClass`, `UC.ClosedTheory`, `UC.duality`, `UC.compactness`, `UC.algebraic`, `UC.dually_algebraic` | [Lattice](../Equational/Universal/Lattice.lean) |
-| Class hierarchy | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, `uq`, `qu`, `uv`, `vu`, `qv`, `vq` | [Hierarchy](../Equational/Universal/Hierarchy.lean) |
-| Membership | `Finite.universalTest`, `theoryTest`, `embedTest`, `universal_iff`, `membership` | [Finite search](../Equational/Universal/Finite.lean) |
-| Examples | `UC.Chain`, `UC.Conservative`, `UC.ResiduatedChain`, `UC.conservative_not_horn` | [Examples](../Equational/Universal/Examples.lean) |
-| Declarations | `universal class`, `derive_universal` | [Declaration generator](../Equational/Derive/Horn.lean) |
+| Clauses | `UniversalClause`, `UC.At`, `UC.Holds`, `UC.Models`, `UC.Laws`, `positive_iff`, `denial_iff` | [Basic](../UniversalAlgebra/Universal/Basic.lean) |
+| Normal form | `UC.QF.embedding`, `UC.QF.clauses_correct` | [Normal form](../UniversalAlgebra/Universal/NormalForm.lean) |
+| Łoś’s theorem | `UC.los_at`, `UC.ultra_holds`, `UC.los_holds` | [Basic](../UniversalAlgebra/Universal/Basic.lean) |
+| Representation | `UC.localMap`, `UC.representation`, `UC.generated` | [Representation](../UniversalAlgebra/Universal/Representation.lean) |
+| Closure | `extensive`, `monotone`, `idempotent`, `least`, `fixed`, `closed_iff` in UC | [Representation](../UniversalAlgebra/Universal/Representation.lean) |
+| Theory lattice | `UC.UniversalClass`, `UC.ClosedTheory`, `UC.duality`, `UC.compactness`, `UC.algebraic`, `UC.dually_algebraic` | [Lattice](../UniversalAlgebra/Universal/Lattice.lean) |
+| Class hierarchy | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, `uq`, `qu`, `uv`, `vu`, `qv`, `vq` | [Hierarchy](../UniversalAlgebra/Universal/Hierarchy.lean) |
+| Membership | `Finite.universalTest`, `theoryTest`, `embedTest`, `universal_iff`, `membership` | [Finite search](../UniversalAlgebra/Universal/Finite.lean) |
+| Examples | `UC.Chain`, `UC.Conservative`, `UC.ResiduatedChain`, `UC.conservative_not_horn` | [Examples](../UniversalAlgebra/Universal/Examples.lean) |
+| Declarations | `universal class`, `derive_universal` | [Declaration generator](../UniversalAlgebra/Derive/Horn.lean) |
 | Mathlib | `universalFormula`, `universal_correct`, `universalTheory`, `universalTheory_correct` | [Optional Mathlib bridge](../MathlibBridge/Bridge.lean) |
 
 ## Why a single ultraproduct suffices

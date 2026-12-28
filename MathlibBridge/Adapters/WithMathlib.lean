@@ -1,6 +1,6 @@
 import Mathlib.Algebra.Group.Prod
 import Mathlib.Algebra.Group.Pi.Basic
-import Equational
+import UniversalAlgebra
 
 /-! This module assumes a mathlib project. The ordinary package does not depend on mathlib. -/
 
@@ -31,7 +31,7 @@ end MathlibExample
 
 -- Semigroup already has product instances. Generate only the theory and maps.
 derive_theory Semigroup
-example : Equational.Representation Semigroup.{u} Semigroup.Law :=
+example : UniversalAlgebra.Representation Semigroup.{u} Semigroup.Law :=
   Semigroup.representation
 
 -- The generated structure and mathlib's product instance agree by reduction.
@@ -40,5 +40,5 @@ example {A : Type u} {B : Type v} [a : Semigroup A] [b : Semigroup B] :
       (inferInstance : Semigroup (A × B)) := rfl
 
 example {I : Type v} {X : I → Type u} [a : ∀ i, Semigroup (X i)] :
-    Semigroup.ofModel (Equational.Model.pi fun i => Semigroup.toModel (a i)) =
+    Semigroup.ofModel (UniversalAlgebra.Model.pi fun i => Semigroup.toModel (a i)) =
       (inferInstance : Semigroup (∀ i, X i)) := rfl

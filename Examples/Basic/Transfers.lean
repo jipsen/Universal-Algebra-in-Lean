@@ -1,4 +1,4 @@
-import Equational
+import UniversalAlgebra
 
 /-!
 # Multiples and residues
@@ -8,7 +8,7 @@ commutative monoids without reproving any of the monoid laws.
 -/
 
 namespace Transfers
-open Equational
+open UniversalAlgebra
 
 equational class SumMonoid (A : Type u) where
   zero : A

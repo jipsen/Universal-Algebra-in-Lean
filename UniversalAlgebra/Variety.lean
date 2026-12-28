@@ -1,0 +1,9 @@
+import UniversalAlgebra.Variety.Basic
+import UniversalAlgebra.Variety.Duality
+import UniversalAlgebra.Variety.FullyInvariant
+import UniversalAlgebra.Variety.HSP
+import UniversalAlgebra.Variety.InvariantCongruence
+import UniversalAlgebra.Variety.InvariantQuotient
+import UniversalAlgebra.Variety.RelativeBasis
+import UniversalAlgebra.Variety.RelativePairs
+import UniversalAlgebra.Variety.Subvariety

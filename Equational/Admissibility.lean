@@ -1,2 +1,0 @@
-import Equational.Admissibility.Basic
-import Equational.Admissibility.FiniteAdmissibility

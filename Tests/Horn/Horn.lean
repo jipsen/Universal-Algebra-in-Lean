@@ -1,8 +1,8 @@
-import Equational.Horn.Finite
-import Equational.Horn.Representation
+import UniversalAlgebra.Horn.Finite
+import UniversalAlgebra.Horn.Representation
 
 namespace Tests.Horn
-open Equational Equational.Horn Equational.Horn.Finite
+open UniversalAlgebra UniversalAlgebra.Horn UniversalAlgebra.Horn.Finite
 
 def graph : Alphabet Graph.sig where
   funcs := ⟨[],by rintro ⟨_,f⟩; cases f⟩

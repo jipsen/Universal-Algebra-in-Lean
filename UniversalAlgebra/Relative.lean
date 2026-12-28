@@ -1,0 +1,5 @@
+import UniversalAlgebra.Relative.RCD
+import UniversalAlgebra.Relative.RelCon
+import UniversalAlgebra.Relative.RelativeJonsson
+import UniversalAlgebra.Relative.RelativeSI
+import UniversalAlgebra.Relative.RelativeVariety

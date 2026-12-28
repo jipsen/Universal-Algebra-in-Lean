@@ -1,4 +1,4 @@
-import Equational
+import UniversalAlgebra
 
 /-!
 # Bands from an ordinary typeclass
@@ -39,20 +39,20 @@ example [∀ i, Band (X i)] (x y : ∀ i, X i) (i : I) :
 -- Each direction has an inverse theorem. The type on the right is a
 -- model of the explicit signature Band.Sym and axiom relation Band.Law.
 example (c : Band A) : Band.ofModel (Band.toModel c) = c := Band.ofModel_toModel c
-example (M : Equational.Model Band.Law A) :
+example (M : UniversalAlgebra.Model Band.Law A) :
     Band.toModel (Band.ofModel M) = M := Band.toModel_ofModel M
 
 -- A semantic axiom can be addressed by name, or used with any valuation.
 example (c : Band A) (x : A) : @Mul.mul A c.toMul x x = x := by
   let M := Band.toModel c
-  exact @Equational.Models.holds _ _ _ M.ops M.laws _ _ _ Band.Law.idem (fun _ => x)
+  exact @UniversalAlgebra.Models.holds _ _ _ M.ops M.laws _ _ _ Band.Law.idem (fun _ => x)
 
 -- No choice of a global Band instance on Bool is needed. On the same
 -- carrier, the left and right projections give two different bands.
-def left (A : Type u) : Equational.Model Band.Law A :=
+def left (A : Type u) : UniversalAlgebra.Model Band.Law A :=
   Band.toModel { mul := fun a _ => a, assoc := fun _ _ _ => rfl, idem := fun _ => rfl }
 
-def right (A : Type u) : Equational.Model Band.Law A :=
+def right (A : Type u) : UniversalAlgebra.Model Band.Law A :=
   Band.toModel { mul := fun _ b => b, assoc := fun _ _ _ => rfl, idem := fun _ => rfl }
 
 -- Their product is the rectangular band (a,b) * (c,d) = (a,d).
