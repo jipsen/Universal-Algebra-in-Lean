@@ -1,5 +1,5 @@
 import Equational.Extension.Cuts
-import Equational.Polarity
+import Equational.Order.Polarity
 namespace Equational.Horn
 universe u v
 variable {X : Type u} {Y : Type v}

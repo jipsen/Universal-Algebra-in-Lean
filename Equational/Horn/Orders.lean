@@ -1,5 +1,5 @@
 import Equational.Horn.Structures
-import Equational.ResiduatedLattice
+import Equational.Structures.ResiduatedLattice
 
 namespace Equational.Horn
 universe u

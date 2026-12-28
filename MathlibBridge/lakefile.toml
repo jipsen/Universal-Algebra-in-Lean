@@ -1,5 +1,5 @@
 name = "horn_mathlib"
-defaultTargets = ["Bridge", "Categories"]
+defaultTargets = ["Bridge", "Categories", "Adapters", "Optional"]
 
 [[require]]
 name = "equational"
@@ -15,3 +15,12 @@ name = "Bridge"
 
 [[lean_lib]]
 name = "Categories"
+
+[[lean_lib]]
+name = "Adapters"
+globs = ["Adapters.+"]
+
+[[lean_lib]]
+name = "Optional"
+srcDir = "Compat"
+globs = ["Optional.+"]

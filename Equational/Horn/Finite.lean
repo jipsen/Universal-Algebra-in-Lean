@@ -1,5 +1,5 @@
 import Equational.Horn.Subdirect
-import Equational.Enumeration
+import Equational.Finite.Enumeration
 import Equational.Horn.Universal
 
 namespace Equational.Horn.Finite
