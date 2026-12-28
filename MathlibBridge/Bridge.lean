@@ -245,4 +245,39 @@ theorem theory_correct (A : Obj L) (U : Universal L) :
     rintro σ (⟨c,k,rfl⟩|⟨d,k,rfl⟩)
     · exact (close_correct A _).mpr ((clause_correct A c).mpr (h.1 c k))
     · exact (close_correct A _).mpr ((denial_correct A d).mpr (h.2 d k))
+
+/-- A disjunction of atoms, including the empty disjunction. -/
+def alternatives (l : List (Atom L n)) : (language L).Formula (Fin n) :=
+  l.foldr (fun a b => atom a ⊔ b) .falsum
+
+theorem alternatives_correct (A : Obj L) (ρ : Fin n → A) (l : List (Atom L n)) :
+    (alternatives l).Realize ρ ↔ ∃ a ∈ l, Sat A ρ a := by
+  induction l with
+  | nil =>
+    change False ↔ _
+    simp
+  | cons a l ih =>
+    change (atom a ⊔ alternatives l).Realize ρ ↔ _
+    rw [FirstOrder.Language.Formula.realize_sup,atom_sat,ih]
+    simp
+
+def universalFormula (c : UniversalClause L) :=
+  chain c.premises (alternatives c.conclusions)
+
+theorem universal_correct (A : Obj L) (c : UniversalClause L) :
+    (closeFormula (universalFormula c)).Realize A ↔ UC.Holds A c := by
+  rw [close_correct]
+  simp only [universalFormula,chain_sat,alternatives_correct,UC.Holds,UC.At]
+
+def universalTheory (T : UC.Theory L) : (language L).Theory :=
+  ⟨fun σ => ∃ c, T c ∧ closeFormula (universalFormula c) = σ⟩
+
+theorem universalTheory_correct (A : Obj L) (T : UC.Theory L) :
+    (universalTheory T).Model A ↔ UC.Models T A := by
+  constructor
+  · exact fun h c k => (universal_correct A c).mp (h.realize_of_mem _ ⟨c,k,rfl⟩)
+  · intro h
+    constructor
+    rintro σ ⟨c,k,rfl⟩
+    exact (universal_correct A c).mpr (h c k)
 end Equational.Horn.Mathlib

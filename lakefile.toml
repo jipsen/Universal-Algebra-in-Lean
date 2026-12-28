@@ -1,5 +1,5 @@
 name = "equational"
-version = "0.15.0"
+version = "0.16.0"
 defaultTargets = ["Equational", "Examples", "Tests"]
 
 [[lean_lib]]
@@ -11,4 +11,4 @@ roots = ["Examples.Bands", "Examples.Transfers", "Examples.OrderedGroups", "Exam
 
 [[lean_lib]]
 name = "Tests"
-roots = ["Tests.Extensions", "Tests.Horn", "Tests.Products", "Tests.Rejections", "Tests.Morphisms", "Tests.Free", "Tests.Lattices", "Tests.Relative", "Tests.Subdirect", "Tests.TermConditions", "Tests.Finite", "Tests.Quasi", "Tests.QuasiDevelopment", "Tests.Admissibility", "Tests.Refactor"]
+roots = ["Tests.Extensions", "Tests.Horn", "Tests.Products", "Tests.Rejections", "Tests.Morphisms", "Tests.Free", "Tests.Lattices", "Tests.Relative", "Tests.Subdirect", "Tests.TermConditions", "Tests.Finite", "Tests.Quasi", "Tests.QuasiDevelopment", "Tests.Admissibility", "Tests.Refactor", "Tests.Universal"]
