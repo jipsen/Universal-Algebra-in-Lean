@@ -85,7 +85,7 @@ theorem chain_sat (A : Obj L) (ρ : Fin n → A) (l : List (Atom L n))
 
 theorem clause_correct (A : Obj L) (c : Clause L) :
     (∀ ρ : Fin c.n → A, (clause c).Realize ρ) ↔ Holds A c := by
-  simp only [clause,chain_sat,atom_sat,Holds]
+  simp only [clause,chain_sat,atom_sat,Holds,Equational.PositiveClause.Holds]
 theorem denial_correct (A : Obj L) (d : Denial L) :
     (∀ ρ : Fin d.n → A, (denial d).Realize ρ) ↔ Avoid A d := by
   simp only [denial,chain_sat,Avoid]
