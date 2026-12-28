@@ -1,4 +1,4 @@
-import Equational.Horn.Declare
+import Equational.Derive.Horn
 namespace Equational.Horn
 universe u
 horn class Graph (A : Type u) where

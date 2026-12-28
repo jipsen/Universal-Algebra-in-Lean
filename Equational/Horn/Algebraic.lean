@@ -1,5 +1,5 @@
 import Equational.Horn.Quotient
-import Equational.RelCon
+import Equational.Relative.RelCon
 
 /-! Equality-only Horn syntax and relative congruences agree with the
 quasi-equational API. The translations preserve all premise lists, including

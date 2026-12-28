@@ -1,5 +1,5 @@
 import Equational.Universal.Representation
-import Equational.FiniteJonsson
+import Equational.Malcev.FiniteJonsson
 
 namespace Equational.Horn.UC
 universe s r u

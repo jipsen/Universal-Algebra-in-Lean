@@ -1,5 +1,5 @@
-import Equational.Quasi
-import Equational.Signature
+import Equational.Quasivariety.Basic
+import Equational.Basic.Signature
 
 namespace Equational.Horn
 universe s r u v w

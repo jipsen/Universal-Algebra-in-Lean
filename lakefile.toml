@@ -1,5 +1,5 @@
 name = "equational"
-version = "0.16.0"
+version = "0.17.0"
 defaultTargets = ["Equational", "Examples", "Tests"]
 
 [[lean_lib]]
@@ -7,8 +7,99 @@ name = "Equational"
 
 [[lean_lib]]
 name = "Examples"
-roots = ["Examples.Bands", "Examples.Transfers", "Examples.OrderedGroups", "Examples.BandQuotient", "Examples.Residues", "Examples.FreeBands", "Examples.Presentation", "Examples.FiniteSI", "Examples.ResiduatedCatalogue"]
+globs = ["Examples.+"]
 
 [[lean_lib]]
 name = "Tests"
-roots = ["Tests.Extensions", "Tests.Horn", "Tests.Products", "Tests.Rejections", "Tests.Morphisms", "Tests.Free", "Tests.Lattices", "Tests.Relative", "Tests.Subdirect", "Tests.TermConditions", "Tests.Finite", "Tests.Quasi", "Tests.QuasiDevelopment", "Tests.Admissibility", "Tests.Refactor", "Tests.Universal"]
+globs = ["Tests.+"]
+
+[[lean_lib]]
+name = "Legacy"
+srcDir = "Compat"
+roots = [
+  "Equational.Algebraicity",
+  "Equational.Bridge",
+  "Equational.Category",
+  "Equational.Closure",
+  "Equational.ClosureSystem",
+  "Equational.Compactness",
+  "Equational.CompleteOrder",
+  "Equational.Compute",
+  "Equational.CongruenceLattice",
+  "Equational.Consequence",
+  "Equational.Core",
+  "Equational.Day",
+  "Equational.Deduction",
+  "Equational.DeriveAlgebra",
+  "Equational.DeriveFree",
+  "Equational.DeriveInduction",
+  "Equational.DerivePresented",
+  "Equational.Downsets",
+  "Equational.Duality",
+  "Equational.ElabSupport",
+  "Equational.Enumeration",
+  "Equational.Extension.Export",
+  "Equational.FactBasis",
+  "Equational.Fast",
+  "Equational.FiniteAdmissibility",
+  "Equational.FiniteGeneration",
+  "Equational.FiniteJonsson",
+  "Equational.FiniteSearch",
+  "Equational.FullyInvariant",
+  "Equational.Generate",
+  "Equational.HSOrder",
+  "Equational.HSP",
+  "Equational.Hom",
+  "Equational.Horn.Declare",
+  "Equational.InvariantCongruence",
+  "Equational.InvariantQuotient",
+  "Equational.Irreducible",
+  "Equational.Isomorphism",
+  "Equational.JonssonLemma",
+  "Equational.Maximal",
+  "Equational.Permutability",
+  "Equational.Polarity",
+  "Equational.Presentation",
+  "Equational.Quasi",
+  "Equational.QuasiCompact",
+  "Equational.QuasiDeclare",
+  "Equational.QuasiSearch",
+  "Equational.QuasiTheory",
+  "Equational.Quotient",
+  "Equational.RCD",
+  "Equational.Reflect",
+  "Equational.RelCon",
+  "Equational.RelativeBasis",
+  "Equational.RelativeJonsson",
+  "Equational.RelativePairs",
+  "Equational.RelativeSI",
+  "Equational.RelativeVariety",
+  "Equational.ResiduatedLattice",
+  "Equational.SICatalogue",
+  "Equational.Signature",
+  "Equational.Subquotients",
+  "Equational.Subvariety",
+  "Equational.TableIO",
+  "Equational.TermConditions",
+  "Equational.Theory",
+  "Equational.Ultraproduct",
+  "Examples.BandQuotient",
+  "Examples.Bands",
+  "Examples.FiniteSI",
+  "Examples.FreeBands",
+  "Examples.HornExport",
+  "Examples.OrderedGroups",
+  "Examples.Presentation",
+  "Examples.ResiduatedCatalogue",
+  "Examples.Residues",
+  "Examples.Transfers",
+  "Tests.Extensions",
+  "Tests.Lattices",
+  "Tests.Morphisms",
+  "Tests.Products",
+  "Tests.Quasi",
+  "Tests.QuasiDevelopment",
+  "Tests.Refactor",
+  "Tests.Rejections",
+  "Tests.TermConditions",
+]

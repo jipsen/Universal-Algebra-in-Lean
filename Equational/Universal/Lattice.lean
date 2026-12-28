@@ -1,5 +1,5 @@
 import Equational.Universal.Representation
-import Equational.FactBasis
+import Equational.Order.FactBasis
 
 namespace Equational.Horn.UC
 open CompleteOrder

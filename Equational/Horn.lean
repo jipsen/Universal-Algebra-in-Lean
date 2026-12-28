@@ -1,0 +1,14 @@
+import Equational.Horn.Algebraic
+import Equational.Horn.Basic
+import Equational.Horn.Deduction
+import Equational.Horn.Diagram
+import Equational.Horn.Finite
+import Equational.Horn.Frames
+import Equational.Horn.Orders
+import Equational.Horn.Products
+import Equational.Horn.Quotient
+import Equational.Horn.Representation
+import Equational.Horn.Structures
+import Equational.Horn.Subdirect
+import Equational.Horn.Universal
+import Equational.Derive.Horn
