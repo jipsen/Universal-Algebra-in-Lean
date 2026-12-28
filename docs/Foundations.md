@@ -1,6 +1,4 @@
-# Foundation consolidation in v0.15.0
-
-This guide covers changes from v0.14.1 for Lean 4.37.1.
+# Shared foundations
 
 | Area | Common foundation | Specialized interfaces |
 |---|---|---|
@@ -27,8 +25,8 @@ This guide covers changes from v0.14.1 for Lean 4.37.1.
   `Quasi.Clause.assumptions`); use `PositiveClause.mk` with named type
   information where inference needs it. Existing `quasi_id` and class
   declaration commands continue to work.
-* The generic polarity is in `Equational.Polarity` and the complete order
-  in `Equational.CompleteOrder`. The old import paths still bring them
+* The generic polarity is in `Equational.Order.Polarity` and the complete order
+  in `Equational.Order.CompleteOrder`. The old import paths still bring them
   into scope. Horn finite slots now live in `Equational.Search`.
 
 ## Equality-only and mixed Horn theories

@@ -32,19 +32,19 @@ matrices, use `UC.QF.clauses`. Normalization can grow exponentially.
 
 ## Mathematical guide
 
-| Stage | Checked declarations | Source |
+| Topic | Checked declarations | Source |
 |---|---|---|
-| A | `UniversalClause`, `UC.At`, `UC.Holds`, `UC.Models`, `UC.Laws`, `positive_iff`, `denial_iff` | [Basic](Equational/Universal/Basic.lean) |
-| B | `UC.QF.embedding`, `UC.QF.clauses_correct` | [Normal form](Equational/Universal/NormalForm.lean) |
-| C | `UC.los_at`, `UC.ultra_holds`, `UC.los_holds` | [Basic](Equational/Universal/Basic.lean) |
-| D–E | `UC.localMap`, `UC.representation`, `UC.generated` | [Representation](Equational/Universal/Representation.lean) |
-| F | `extensive`, `monotone`, `idempotent`, `least`, `fixed`, `closed_iff` in UC | [Representation](Equational/Universal/Representation.lean) |
-| G–I | `UC.UniversalClass`, `UC.ClosedTheory`, `UC.duality`, `UC.compactness`, `UC.algebraic`, `UC.dually_algebraic` | [Lattice](Equational/Universal/Lattice.lean) |
-| J | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, `uq`, `qu`, `uv`, `vu`, `qv`, `vq` | [Hierarchy](Equational/Universal/Hierarchy.lean) |
-| K | `Finite.universalTest`, `theoryTest`, `embedTest`, `universal_iff`, `membership` | [Finite search](Equational/Universal/Finite.lean) |
-| L | `UC.Chain`, `UC.Conservative`, `UC.ResiduatedChain`, `UC.conservative_not_horn` | [Examples](Equational/Universal/Examples.lean) |
-| M | `universal class`, `derive_universal` | [Declaration generator](Equational/Horn/Declare.lean) |
-| N | `universalFormula`, `universal_correct`, `universalTheory`, `universalTheory_correct` | [Optional Mathlib bridge](MathlibBridge/Bridge.lean) |
+| Clauses | `UniversalClause`, `UC.At`, `UC.Holds`, `UC.Models`, `UC.Laws`, `positive_iff`, `denial_iff` | [Basic](../Equational/Universal/Basic.lean) |
+| Normal form | `UC.QF.embedding`, `UC.QF.clauses_correct` | [Normal form](../Equational/Universal/NormalForm.lean) |
+| Łoś’s theorem | `UC.los_at`, `UC.ultra_holds`, `UC.los_holds` | [Basic](../Equational/Universal/Basic.lean) |
+| Representation | `UC.localMap`, `UC.representation`, `UC.generated` | [Representation](../Equational/Universal/Representation.lean) |
+| Closure | `extensive`, `monotone`, `idempotent`, `least`, `fixed`, `closed_iff` in UC | [Representation](../Equational/Universal/Representation.lean) |
+| Theory lattice | `UC.UniversalClass`, `UC.ClosedTheory`, `UC.duality`, `UC.compactness`, `UC.algebraic`, `UC.dually_algebraic` | [Lattice](../Equational/Universal/Lattice.lean) |
+| Class hierarchy | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, `uq`, `qu`, `uv`, `vu`, `qv`, `vq` | [Hierarchy](../Equational/Universal/Hierarchy.lean) |
+| Membership | `Finite.universalTest`, `theoryTest`, `embedTest`, `universal_iff`, `membership` | [Finite search](../Equational/Universal/Finite.lean) |
+| Examples | `UC.Chain`, `UC.Conservative`, `UC.ResiduatedChain`, `UC.conservative_not_horn` | [Examples](../Equational/Universal/Examples.lean) |
+| Declarations | `universal class`, `derive_universal` | [Declaration generator](../Equational/Derive/Horn.lean) |
+| Mathlib | `universalFormula`, `universal_correct`, `universalTheory`, `universalTheory_correct` | [Optional Mathlib bridge](../MathlibBridge/Bridge.lean) |
 
 ## Why a single ultraproduct suffices
 
@@ -73,7 +73,7 @@ For a finite input structure in a finite signature, `Finite.universal_iff`
 reduces membership in 𝕌 K to embeddability into one member of K, even
 when K is infinite. Given a list of finite tables, `Finite.membership`
 decides this proposition by exhaustive search. It tests injectivity and
-relation reflection. [Regression tests](Tests/Universal.lean) include
+relation reflection. [Regression tests](../Tests/Universal/Universal.lean) include
 empty carriers, an empty generating family, nullary denials, and graphs
 with a bijective homomorphism that fails to be an embedding.
 
