@@ -1,3 +1,4 @@
+import Examples.Basic.Cancellation
 import UniversalAlgebra.Universal
 import UniversalAlgebra.Horn.Algebraic
 import Tests.Extension.Extensions
@@ -238,3 +239,8 @@ import Tests.Basic.Products
 #print axioms UniversalAlgebra.Birkhoff.finite_universal
 #print axioms UniversalAlgebra.Birkhoff.qu
 #print axioms UniversalAlgebra.Birkhoff.vu
+
+#print axioms Examples.Cancellation.LeftCancellativeSemigroup.models
+#print axioms Examples.Cancellation.LeftCancellativeSemigroup.roundtrip
+#print axioms Examples.Cancellation.LeftCancellativeSemigroup.complete
+#print axioms Examples.Cancellation.LeftCancellativeSemigroup.axiomatized

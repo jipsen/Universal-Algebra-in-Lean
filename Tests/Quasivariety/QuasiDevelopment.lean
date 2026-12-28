@@ -5,7 +5,7 @@ import Tests.Finite.Finite
 
 namespace Tests.Quasi
 open UniversalAlgebra UniversalAlgebra.Quasi UniversalAlgebra.Search UniversalAlgebra.Birkhoff
-quasi_class PointRule over Sig with_laws
+quasivariety PointRule over Sig with_laws
   [quasi_id 2 assuming [(.app .c Fin.elim0,.app .d Fin.elim0)] conclude (.var 0,.var 1)]
 
 example : PointRule big.alg := by letI := PointRule.check big; decide

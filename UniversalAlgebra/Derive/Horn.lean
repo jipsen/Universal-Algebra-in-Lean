@@ -39,7 +39,7 @@ private def atom (fs rs : Array (Op × Expr)) (xs : Array Expr) (proj : Name)
       return .rel r.field (← (t.getAppArgsN r.arity).mapM (reify fs xs proj))
   throwError "expected an equation or relation application in {proj}, got {t}"
 
-private def readClass (cls : Name) (multi : Bool) : MetaM (Array Op × Array Op × Array Rule) := do
+def readClass (cls : Name) (multi : Bool) : MetaM (Array Op × Array Op × Array Rule) := do
   let env ← getEnv
   unless isClass env cls && isStructure env cls do throwError "expected a class"
   let d ← getConstInfoInduct cls
@@ -83,7 +83,7 @@ private def readClass (cls : Name) (multi : Bool) : MetaM (Array Op × Array Op 
         | .inr l => laws := laws.push l
       return (fs.map Prod.fst,rs.map Prod.fst,laws)
 
-private partial def expr (cls : Name) : Tree → CommandElabM Lean.Term
+partial def expr (cls : Name) : Tree → CommandElabM Lean.Term
   | .var i => `(UniversalAlgebra.Term.var $(numeral i))
   | .app f args => do
     let v ← tuple (← args.mapM (expr cls))
@@ -97,7 +97,7 @@ private def encode (cls : Name) : Atomic → CommandElabM Lean.Term
     let v ← tuple (← args.mapM (expr cls))
     `(Fact.rel $(mkCIdent (cls ++ `Rel ++ p)) $v)
 
-private def family (id : Name) (ops : Array Op) : CommandElabM Unit := do
+def family (id : Name) (ops : Array Op) : CommandElabM Unit := do
   let ty := mkIdent id
   let ctors ← ops.mapM fun op =>
     `(Parser.Command.ctor| | $(mkIdent op.field):ident : $ty $(numeral op.arity))
@@ -109,14 +109,14 @@ private def project (op : Op) (args : Array Lean.Term) : CommandElabM Lean.Term 
   let vs ← (Array.range op.arity).mapM fun i => `(xs $(numeral i))
   `(@$(mkCIdent op.proj) A $obj $vs* $args*)
 
-private def reader (id : Name) (ops : Array Op) (ty : Lean.Term) : CommandElabM Lean.Term := do
+def reader (id : Name) (ops : Array Op) (ty : Lean.Term) : CommandElabM Lean.Term := do
   if ops.isEmpty then return ← `(fun {_} f => nomatch f)
   let cs ← ops.mapM fun op => do
     let rhs ← project op #[]
     `(fun xs => $rhs)
   `(fun {n} f => @$(mkCIdent (id ++ `casesOn)) (fun k _ => (Fin k → A) → $ty) n f $cs*)
 
-private def proof (rs : Array Rule) (multi := false) : CommandElabM Lean.Term := do
+def proof (rs : Array Rule) (multi := false) : CommandElabM Lean.Term := do
   let mut p ← `(fun _ h => nomatch h)
   for r in rs.reverse do
     let args ← (Array.range r.premises.size).mapM fun i => do

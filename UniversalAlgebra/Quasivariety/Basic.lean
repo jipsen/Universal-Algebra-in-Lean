@@ -3,18 +3,23 @@ import UniversalAlgebra.Basic.Signature
 
 namespace UniversalAlgebra
 open Birkhoff
-universe u
+universe u v
 namespace Quasi
 variable {S : Nat → Type u}
 
 abbrev Eqn (S : Nat → Type u) (n : Nat) := Term S n × Term S n
 abbrev Clause (S : Nat → Type u) := PositiveClause (Eqn S)
 
-def Sat (A : Alg S) {n} (r : Fin n → A) (e : Eqn S n) : Prop :=
+def Sat (A : Algebra.{u,v} (Free.noLaws S)) {n} (r : Fin n → A) (e : Eqn S n) : Prop :=
   @eval S n A A.model.ops r e.1 = @eval S n A A.model.ops r e.2
 
-def Holds (A : Alg S) (c : Clause S) : Prop :=
+def Holds (A : Algebra.{u,v} (Free.noLaws S)) (c : Clause S) : Prop :=
   c.Holds A (fun {_} => Sat A)
+
+/-- Satisfaction for arbitrary carrier universes. On small algebras this
+is definitionally the predicate used by `ModelsOf`. -/
+abbrev Realizes (T : Clause S → Prop) (A : Algebra.{u,v} (Free.noLaws S)) :=
+  ∀ c, T c → Holds A c
 
 def satisfaction (S : Nat → Type u) : Horn.Polarity (Alg S) (Clause S) := ⟨Holds⟩
 abbrev ModelsOf (T : Clause S → Prop) : ClassOf S := (satisfaction S).lower T
