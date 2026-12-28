@@ -104,13 +104,6 @@ theorem finite_support (f : I → InvCon a) {x y} (h : (iSup f).r x y) :
   obtain ⟨L,k⟩ := Congruence.finite_support _ h
   exact ⟨L,fun c e => k c.toCongruence e⟩
 
-def generated (a : Model T A) (R : A → A → Prop) :=
-  intersection (a := a) (fun c => ∀ ⦃x y⦄, R x y → c.r x y)
-
-theorem generated_le {R : A → A → Prop} {c : InvCon a} :
-    generated a R ≤ c ↔ ∀ ⦃x y⦄, R x y → c.r x y :=
-  ⟨fun h _ _ e => h (fun _ k => k e),fun h _ _ e => e c h⟩
-
 def principal (a : Model T A) (x y : A) := generated a (fun u v => u = x ∧ v = y)
 theorem principal_le {x y} {c : InvCon a} : principal a x y ≤ c ↔ c.r x y := by
   rw [principal,generated_le]

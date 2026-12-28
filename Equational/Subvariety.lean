@@ -38,35 +38,35 @@ instance : CompleteOrder (Subvariety V) where
 
 /-- The free quotient has the same operations in the raw and T-model views. -/
 def con (W : Subvariety V) : V.relativeCon :=
-  let c := V.fcon.inv.push (InvCon.term_lifts _) W.obj.fcon.inv
+  let c := V.fcon.push (InvCon.term_lifts _) W.obj.fcon
     (Variety.fcon_dual.mp W.below)
   { r := c.r
     iseqv := c.iseqv
     compatible := c.compatible
     stable := fun f => c.stable ⟨f.toFun,f.map_op⟩ }
 
-def raw (c : V.relativeCon) : InvCon V.fcon.inv.quotientModel where
+def raw (c : V.relativeCon) : InvCon V.fcon.quotientModel where
   r := c.r
   iseqv := c.iseqv
   compatible := c.compatible
   stable f := c.stable ⟨f.toFun,f.map_op⟩
 
 def upstairs (c : V.relativeCon) : FCon S :=
-  (V.fcon.inv.pull (raw c)).term
+  V.fcon.pull (raw c)
 
 def ofCon (c : V.relativeCon) : Subvariety V where
   obj := (upstairs c).variety
   below := by
     apply Variety.fcon_dual.mpr
     rw [FCon.variety_roundtrip]
-    exact V.fcon.inv.le_pull (raw c)
+    exact V.fcon.le_pull (raw c)
 
 theorem upstairs_order {c d : V.relativeCon} :
     upstairs c ≤ upstairs d ↔ c ≤ d :=
-  V.fcon.inv.pull_order (c := raw c) (d := raw d)
+  V.fcon.pull_order (c := raw c) (d := raw d)
 
 @[simp] theorem upstairs_con (W : Subvariety V) : upstairs W.con = W.obj.fcon :=
-  FCon.ext (V.fcon.inv.rel_mk (d := W.obj.fcon.inv) (Variety.fcon_dual.mp W.below))
+  InvCon.ext (V.fcon.rel_mk (d := W.obj.fcon) (Variety.fcon_dual.mp W.below))
 
 @[simp] theorem left (W : Subvariety V) : ofCon W.con = W := by
   apply ext
@@ -95,7 +95,7 @@ theorem con_inf {ι : Type v} (f : ι → Subvariety V) :
 theorem con_ofTerm (W : Subvariety V) (p q : TermOn S Nat) :
     W.con.r (Free.ofTerm V.theory.laws p) (Free.ofTerm V.theory.laws q) ↔
       W.obj.fcon.r p q :=
-  V.fcon.inv.rel_mk (d := W.obj.fcon.inv) (Variety.fcon_dual.mp W.below) p q
+  V.fcon.rel_mk (d := W.obj.fcon) (Variety.fcon_dual.mp W.below) p q
 
 end Subvariety
 end Equational

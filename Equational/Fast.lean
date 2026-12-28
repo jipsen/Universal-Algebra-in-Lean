@@ -22,12 +22,9 @@ def values {n} (op : S n) : List Nat := by
   exact (e.tuples n).items.map fun x => e.items.idxOf (D.op op x)
 
 
-def diagram (ops : Enum (Σ n, S n)) : Enum (Row D.alg) where
-  items := ops.items.flatMap fun i => (D.el.tuples i.1).items.map fun x => ⟨i.1,i.2,x⟩
-  covers := by
-    rintro ⟨n,op,x⟩
-    exact List.mem_flatMap.mpr ⟨⟨n,op⟩,ops.covers _,List.mem_map.mpr
-      ⟨x,(D.el.tuples n).covers _,rfl⟩⟩
+def diagram (ops : Enum (Σ n, S n)) : Enum (Row D.alg) :=
+  (slots ops D.el).mapOnto (fun i => ⟨i.1,i.2.1,i.2.2⟩)
+    (by rintro ⟨n,op,x⟩; exact ⟨⟨n,op,x⟩,rfl⟩)
 
 /-- A finite diagram needs no ultraproduct, even for an infinite class K. -/
 theorem quasi_iff (ops : Enum (Σ n, S n)) (K : ClassOf S) :

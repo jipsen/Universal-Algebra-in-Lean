@@ -8,33 +8,7 @@ open CompleteOrder
 universe s u
 variable {S : Nat → Type s} {T : Theory S} {A : Type u} {a : Model T A}
 
-structure InvCon (a : Model T A) extends Congruence a where
-  stable : ∀ f : Hom a a, ∀ ⦃x y⦄, r x y → r (f x) (f y)
-
 namespace InvCon
-instance : LE (InvCon a) := ⟨fun c d => ∀ ⦃x y⦄, c.r x y → d.r x y⟩
-theorem ext {c d : InvCon a} (h : ∀ x y, c.r x y ↔ d.r x y) : c = d := by
-  cases c with | mk c hc =>
-  cases d with | mk d hd =>
-  have e : c = d := Congruence.ext h
-  subst d
-  rfl
-
-def intersection (P : InvCon a → Prop) : InvCon a where
-  r x y := ∀ c, P c → c.r x y
-  iseqv := ⟨fun x c _ => c.iseqv.refl x,fun h c k => c.iseqv.symm (h c k),
-    fun h g c k => c.iseqv.trans (h c k) (g c k)⟩
-  compatible f x y h c k := c.compatible f x y (fun i => h i c k)
-  stable f _ _ h c k := c.stable f (h c k)
-
-instance : CompleteOrder (InvCon a) where
-  refl _ _ _ h := h
-  trans h k _ _ x := k (h x)
-  antisymm h k := ext fun _ _ => ⟨fun e => h e,fun e => k e⟩
-  infimum := intersection
-  lower h _ _ k := k _ h
-  greatest h _ _ e c ht := h c ht e
-
 variable (θ : InvCon a)
 
 def Lifts : Prop := ∀ g : Hom θ.quotientModel θ.quotientModel,
@@ -173,10 +147,5 @@ theorem term_lifts {X : Type u}
       ((congrArg (@Ops.act S _ c.quotientModel.ops _ op) (funext ih)).trans
         ((g.comp c.mkQ).map_op op ts).symm)
 end InvCon
-
-def FCon.inv (c : FCon S) : InvCon (omegaTerms S) :=
-  ⟨c.toCongruence,(FCon.endomorphism_iff _).mp c.invariant⟩
-def InvCon.term (c : InvCon (omegaTerms S)) : FCon S :=
-  ⟨c.toCongruence,(FCon.endomorphism_iff _).mpr c.stable⟩
 
 end Equational

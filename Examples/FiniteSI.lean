@@ -57,7 +57,7 @@ theorem majority : Majority (Birkhoff.Id K) (t .x .y .z) := by
   exact ⟨e,g,l⟩
 
 theorem cd : ClassCD (𝕍 K) := by
-  rw [variety_generated,class_cd_iff]
+  rw [hsp,class_cd_iff]
   exact majority_cd majority
 
 def C : Catalogue V := certified check generators cd

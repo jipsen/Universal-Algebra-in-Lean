@@ -46,42 +46,29 @@ theorem principal_le {a : Fact L A} {d : Con T A} :
     principal T A a ≤ d ↔ d.has a :=
   gen_le.trans ⟨fun k => k _ rfl,fun h _ e => e ▸ h⟩
 
+def basis (T : Theory L) (A : Obj L) : FactBasis (Con T A) (Fact L A) where
+  has c := c.has
+  gen l := gen T A (fun a => a ∈ l)
+  order h a e := h a e
+  test := gen_le
+
 theorem compact (a : Fact L A) : Compact.{max r u,v} (principal T A a) := by
   intro I f h
   obtain ⟨l,k⟩ := support f (principal_le.mp h)
   exact ⟨l,fun d z => principal_le.mpr (k d z)⟩
 
-theorem algebraic : Algebraic.{max r u,max r u} (Con T A) := by
-  intro d
-  let f := fun i : Subtype d.has => principal T A i.val
-  exact ⟨_,f,fun _ => compact _,antisymm (iSup_le fun i => principal_le.mpr i.property)
-    (fun a h => principal_le.mp (le_iSup f ⟨a,h⟩))⟩
+theorem algebraic : Algebraic.{max r u,max r u} (Con T A) :=
+  (basis T A).algebraic (fun {_I} f {_a} e => support f e)
 
-def CMI (d : Con T A) := ∀ P : Con T A → Prop, infimum P = d → P d
+abbrev CMI (d : Con T A) := CompleteOrder.CMI d
+
 theorem cmi_iff (d : Con T A) : d.CMI ↔
-    ∃ a, ¬ d.has a ∧ ∀ e : Con T A, d ≤ e → ¬ e ≤ d → e.has a := by
-  constructor
-  · intro h
-    let P := fun c : Con T A => d ≤ c ∧ ¬ c ≤ d
-    have k : ¬ infimum P ≤ d := fun g =>
-      (h P (antisymm g (greatest fun _ t => t.1))).2 (refl _)
-    apply Classical.byContradiction
-    intro z
-    apply k
-    intro a g
-    exact Classical.byContradiction fun t => z ⟨a,t,fun c l n => g c ⟨l,n⟩⟩
-  · rintro ⟨a,n,k⟩ P rfl
-    apply Classical.byContradiction
-    intro t
-    apply n
-    intro d g
-    exact k d (lower g) (fun e => t ((antisymm e (lower g)) ▸ g))
+    ∃ a, ¬ d.has a ∧ ∀ e : Con T A, d ≤ e → ¬ e ≤ d → e.has a :=
+  (basis T A).cmi_iff d
 
 theorem separate (d : Con T A) {a} (n : ¬ d.has a) :
-    ∃ e, d ≤ e ∧ e.CMI ∧ ¬ e.has a := by
-  obtain ⟨e,l,b,k⟩ := maximal_avoiding (compact a) (b := d) (mt principal_le.mp n)
-  have t := mt principal_le.mpr b
-  exact ⟨e,l,(cmi_iff e).mpr ⟨a,t,fun c g z => principal_le.mp (k c g z)⟩,t⟩
+    ∃ e, d ≤ e ∧ e.CMI ∧ ¬ e.has a :=
+  (basis T A).separate (fun {_I} f {_a} e => support f e) n
 end Con
 
 def RSI (T : Theory L) (A : Obj L) := (⊥ : Con T A).CMI

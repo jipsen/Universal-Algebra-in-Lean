@@ -30,3 +30,5 @@ import Equational.Extension.Canonical
 import Equational.Extension.Atomic
 import Equational.Extension.Dual
 import Equational.Extension.Export
+
+import Equational.Horn.Algebraic

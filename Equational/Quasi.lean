@@ -1,4 +1,5 @@
 import Equational.Ultraproduct
+import Equational.Signature
 
 namespace Equational
 open Birkhoff
@@ -7,19 +8,17 @@ namespace Quasi
 variable {S : Nat → Type u}
 
 abbrev Eqn (S : Nat → Type u) (n : Nat) := Term S n × Term S n
-structure Clause (S : Nat → Type u) where
-  n : Nat
-  assumptions : List (Eqn S n)
-  goal : Eqn S n
+abbrev Clause (S : Nat → Type u) := PositiveClause (Eqn S)
 
 def Sat (A : Alg S) {n} (r : Fin n → A) (e : Eqn S n) : Prop :=
   @eval S n A A.model.ops r e.1 = @eval S n A A.model.ops r e.2
 
 def Holds (A : Alg S) (c : Clause S) : Prop :=
-  ∀ r : Fin c.n → A, (∀ e ∈ c.assumptions, Sat A r e) → Sat A r c.goal
+  c.Holds A (fun {_} => Sat A)
 
-def ModelsOf (T : Clause S → Prop) : ClassOf S := fun A => ∀ c, T c → Holds A c
-def Laws (K : ClassOf S) (c : Clause S) := ∀ A, K A → Holds A c
+def satisfaction (S : Nat → Type u) : Horn.Polarity (Alg S) (Clause S) := ⟨Holds⟩
+abbrev ModelsOf (T : Clause S → Prop) : ClassOf S := (satisfaction S).lower T
+abbrev Laws (K : ClassOf S) : Clause S → Prop := (satisfaction S).upper K
 def ℚ (K : ClassOf S) := 𝕊 (ℙ (ℙᵤ K))
 
 theorem separated {K : ClassOf S} {A : Alg S} {c : Clause S}
@@ -55,17 +54,8 @@ theorem ultraproduct {K : ClassOf S} {c : Clause S} (l : Laws K c) :
     unfold s
     rw [← (Algebra.proj B i).map_term,← (Algebra.proj B i).map_term]
     rfl
-  have aux (L : List (Eqn S c.n)) (a : ∀ e ∈ L, Sat (U.product B) (q.toFun ∘ r) e) :
-      U.mem (fun i => ∀ e ∈ L, Sat (B i) (s i) e) := by
-    induction L with
-    | nil => exact U.up U.full fun _ _ _ he => by simp at he
-    | cons e L ih =>
-      apply U.up (U.both ((eq e).mp (a e (by simp))) (ih (fun t ht => a t (by simp [ht]))))
-      intro i hi t ht
-      rcases List.mem_cons.mp ht with rfl|ht
-      · exact hi.1
-      · exact hi.2 t ht
-  exact (eq _).mpr (U.up (aux _ h) fun i hi => l _ (k i) _ hi)
+  exact (eq _).mpr (U.up (U.allList c.premises (fun e i => Sat (B i) (s i) e)
+    (fun e he => (eq e).mp (h e he))) fun i hi => l _ (k i) _ hi)
 
 structure Row (A : Alg S) where
   n : Nat
@@ -90,7 +80,7 @@ theorem localMap {K : ClassOf S} (h : ModelsOf (Laws K) A) (x y : A) (ne : x ≠
     intro B k r a
     exact Classical.byContradiction fun bad =>
       no ⟨B,k,r ∘ e,bad,fun w hw => a _ (List.mem_map.mpr ⟨w,hw,rfl⟩)⟩
-  have a : ∀ t ∈ c.assumptions, Sat A d t := by
+  have a : ∀ t ∈ c.premises, Sat A d t := by
     intro t ht
     obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ht
     have fixw (z) (hz : z ∈ w.support) := hde z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
@@ -144,7 +134,7 @@ theorem fixed (K : ClassOf S) : ℚ K = K ↔ ∃ T, K = ModelsOf T := by
   exact propext ⟨fun h c t => h c (fun _ k => k c t),fun k _ l => l _ k⟩
 /-- Embed an ordinary equational theory as clauses without assumptions. -/
 def equations (T : Theory S) (c : Clause S) : Prop :=
-  c.assumptions = [] ∧ T c.n c.goal.1 c.goal.2
+  c.premises = [] ∧ T c.n c.goal.1 c.goal.2
 
 theorem equations_models (T : Theory S) : ModelsOf (equations T) = Mod T := by
   funext A
@@ -158,7 +148,7 @@ theorem equations_models (T : Theory S) : ModelsOf (equations T) = Mod T := by
 
 theorem quasi_le_variety (K : ClassOf S) {A} (h : ℚ K A) : 𝕍 K A := by
   rw [generated] at h
-  rw [variety_generated,← equations_models]
+  rw [hsp,← equations_models]
   intro c hc
   apply h c
   intro B k

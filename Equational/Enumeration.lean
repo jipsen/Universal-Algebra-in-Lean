@@ -89,4 +89,13 @@ theorem inj_onto (e : Enum A) (f : A → A) (h : ∀ ⦃x y⦄, f x = f y → x 
   simp at k
   omega
 end Enum
+
+abbrev Slot (F : Nat → Type u) (X : Type v) := Σ n, F n × (Fin n → X)
+def slots {F : Nat → Type u} {X : Type v} (s : Enum (Σ n, F n)) (e : Enum X) :
+    Enum (Slot F X) where
+  items := s.items.flatMap fun i => (e.tuples i.1).items.map fun t => ⟨i.1,i.2,t⟩
+  covers := by
+    rintro ⟨n,p,t⟩
+    exact List.mem_flatMap.mpr ⟨⟨n,p⟩,s.covers _,List.mem_map.mpr ⟨t,(e.tuples n).covers _,rfl⟩⟩
+
 end Equational.Search

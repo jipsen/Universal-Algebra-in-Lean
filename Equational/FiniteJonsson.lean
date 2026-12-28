@@ -66,7 +66,7 @@ theorem finite_jonsson {K : ClassOf S} (fin : FiniteGenerators K) (cd : ClassCD 
 theorem jonsson_of_terms {K : ClassOf S} (terms : Conditions.Jonsson (Id K)) :
     ∀ A, siPart (𝕍 K) A → ℍ (𝕊 (ℙᵤ K)) A := by
   apply jonsson_lemma
-  rw [variety_generated,class_cd_iff,Conditions.jonsson_iff]
+  rw [hsp,class_cd_iff,Conditions.jonsson_iff]
   exact terms
 
 end Equational.Birkhoff

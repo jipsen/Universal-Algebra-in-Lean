@@ -15,35 +15,16 @@ universe s u v w
 variable {S : Nat → Type s} {X : Type u} {Y : Type v} {Z : Type w}
   {A : Type v} {B : Type w} {n : Nat}
 
-/-- Finitary terms with variables ranging over an arbitrary type. -/
-inductive TermOn (S : Nat → Type s) (X : Type u) where
-  | var (x : X)
-  | app {n : Nat} (f : S n) (args : Fin n → TermOn S X)
-
-instance TermOn.ops : Ops S (TermOn S X) where
-  act := TermOn.app
-
 /-- Replace each variable of a defining term by a term on X. -/
 def Term.instantiate (σ : Fin n → TermOn S X) (t : Term S n) : TermOn S X :=
   Equational.eval σ t
 
 namespace TermOn
 
-def eval [Ops S A] (ρ : X → A) : TermOn S X → A
-  | .var x => ρ x
-  | .app f ts => Ops.act f (fun j => eval ρ (ts j))
-
 def subst (σ : X → TermOn S Y) (t : TermOn S X) : TermOn S Y := eval σ t
 
 theorem eval_preserves [Ops S A] (ρ : X → A) : Preserves S (eval ρ : TermOn S X → A) :=
   fun {_} _ _ => rfl
-
-theorem map_eval [Ops S A] [Ops S B] (h : A → B) (hh : Preserves S h)
-    (ρ : X → A) (t : TermOn S X) : h (eval ρ t) = eval (h ∘ ρ) t := by
-  induction t with
-  | var => rfl
-  | app f ts ih =>
-    exact (hh f (fun j => eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
 
 theorem eval_instantiate [Ops S A] (ρ : X → A) (σ : Fin n → TermOn S X) (t : Term S n) :
     eval ρ (t.instantiate σ) = Equational.eval (eval ρ ∘ σ) t :=

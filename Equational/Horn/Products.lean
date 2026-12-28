@@ -42,36 +42,25 @@ theorem los {n} (a : Atom L n) (ρ : Fin n → pi D) :
   dsimp only
   simp only [Hom.natural]
 
-theorem many {X : Type s} (l : List X) (p : X → I → Prop)
-    (h : ∀ x ∈ l, U.mem (p x)) : U.mem (fun i => ∀ x ∈ l, p x i) := by
-  induction l with
-  | nil => exact U.up U.full fun _ _ _ g => by simp at g
-  | cons x l ih =>
-    apply U.up (U.both (h x (by simp)) (ih (fun y t => h y (by simp [t]))))
-    intro i g y t
-    rcases List.mem_cons.mp t with rfl|k
-    · exact g.1
-    · exact g.2 y k
-
 theorem ultra_holds {c} (h : ∀ i, Holds (D i) c) : Holds (ultra U D) c := by
   intro ρ k
   let b := agreement U D
   obtain ⟨σ,rfl⟩ := liftTuple b.q.toFun b.onto ρ
   apply (los U D _ σ).mpr
-  exact U.up (many U c.premises (fun a i => Sat (D i) ((proj D i).toFun ∘ σ) a)
+  exact U.up (U.allList c.premises (fun a i => Sat (D i) ((proj D i).toFun ∘ σ) a)
     (fun a t => (los U D a σ).mp (k a t))) fun i g => h i _ g
 
 theorem ultra_avoid {d} (h : ∀ i, Avoid (D i) d) : Avoid (ultra U D) d := by
   intro ρ k
   let b := agreement U D
   obtain ⟨σ,rfl⟩ := liftTuple b.q.toFun b.onto ρ
-  obtain ⟨i,g⟩ := U.witness (many U d.premises
+  obtain ⟨i,g⟩ := U.witness (U.allList d.premises
     (fun a i => Sat (D i) ((proj D i).toFun ∘ σ) a)
     (fun a t => (los U D a σ).mp (k a t)))
   exact h i _ g
 
 abbrev ClassOf (L : Signature.{s,r}) := Obj.{s,r,u} L → Prop
-def Laws (K : ClassOf L) (c : Clause L) := ∀ A, K A → Holds A c
+abbrev Laws (K : ClassOf L) : Theory L := (satisfaction L).upper K
 def 𝕊 (K : ClassOf.{s,r,u} L) : ClassOf.{s,r,u} L :=
   fun A => ∃ B, K B ∧ ∃ f : Hom A B, f.Embeds
 def ℙ (K : ClassOf.{s,r,u} L) : ClassOf.{s,r,u} L :=

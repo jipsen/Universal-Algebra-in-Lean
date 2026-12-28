@@ -1,5 +1,6 @@
 import Equational.Consequence
 import Equational.Closure
+import Equational.Polarity
 
 /-!
 # Birkhoff's variety theorem
@@ -68,6 +69,12 @@ variable {S : Nat → Type u}
 abbrev Alg (S : Nat → Type u) := Algebra.{u,u} (Free.noLaws S)
 abbrev ClassOf (S : Nat → Type u) := Alg S → Prop
 
+/-- Packed identities form the columns of the satisfaction polarity. -/
+abbrev Identity (S : Nat → Type u) := Σ n : Nat, Term S n × Term S n
+def satisfaction (S : Nat → Type u) : Horn.Polarity (Alg S) (Identity S) :=
+  ⟨fun A e => ∀ ρ : Fin e.1 → A,
+    @eval S e.1 _ A.model.ops ρ e.2.1 = @eval S e.1 _ A.model.ops ρ e.2.2⟩
+
 def Mod (T : Theory S) : ClassOf S :=
   fun A => @Models S T A.carrier A.model.ops
 
@@ -75,16 +82,16 @@ def Id (K : ClassOf S) : Theory S :=
   fun n l r => ∀ A, K A → ∀ ρ : Fin n → A,
     @eval S n _ A.model.ops ρ l = @eval S n _ A.model.ops ρ r
 
-def H (K : ClassOf S) : ClassOf S :=
+def ℍ (K : ClassOf S) : ClassOf S :=
   fun A => ∃ B, K B ∧ ∃ f : Algebra.Hom B A, ∀ y, ∃ x, f x = y
 
-def Sub (K : ClassOf S) : ClassOf S :=
+def 𝕊 (K : ClassOf S) : ClassOf S :=
   fun A => ∃ B, K B ∧ ∃ f : Algebra.Hom A B, ∀ ⦃x y⦄, f x = f y → x = y
 
-def P (K : ClassOf S) : ClassOf S :=
+def ℙ (K : ClassOf S) : ClassOf S :=
   fun A => ∃ (I : Type u) (B : I → Alg S), (∀ i, K (B i)) ∧ A = Algebra.pi B
 
-abbrev HSP (K : ClassOf S) := H (Sub (P K))
+abbrev 𝕍 (K : ClassOf S) := ℍ (𝕊 (ℙ K))
 
 variable {K L : ClassOf S} {A : Alg S} {T : Theory S}
 theorem member_models (ha : K A) : Mod (Id K) A :=
@@ -92,27 +99,31 @@ theorem member_models (ha : K A) : Mod (Id K) A :=
 
 theorem galois : (∀ A, K A → Mod T A) ↔
     (∀ ⦃n l r⦄, T n l r → Id K n l r) := by
+  let U : Identity S → Prop := fun e => T e.1 e.2.1 e.2.2
+  have h := (satisfaction S).galois K U
   constructor
-  · intro h n l r e B hb
-    exact @Models.holds S T _ B.model.ops (h B hb) n l r e
-  · exact fun h B hb => @Models.mk S T _ B.model.ops (fun {_ _ _} e => h e B hb)
+  · intro m n l r e
+    exact h.mpr (fun A ha ⟨i,p,q⟩ hp => @Models.holds S T _ A.model.ops (m A ha) i p q hp) ⟨n,l,r⟩ e
+  · intro m A ha
+    exact @Models.mk S T _ A.model.ops (fun {n l r} e =>
+      h.mp (fun ⟨i,p,q⟩ hp => m hp) A ha ⟨n,l,r⟩ e)
 
-theorem H_models (h : H (Mod T) A) : Mod T A := by
+theorem h_models (h : ℍ (Mod T) A) : Mod T A := by
   obtain ⟨B,hb,f,hf⟩ := h
   exact @Models.of_surjective S T _ _ B.model.ops A.model.ops hb f.toFun f.map_op hf
 
-theorem Sub_models (h : Sub (Mod T) A) : Mod T A := by
+theorem s_models (h : 𝕊 (Mod T) A) : Mod T A := by
   obtain ⟨B,hb,f,hf⟩ := h
   exact @Models.of_injective S T _ _ A.model.ops B.model.ops hb f.toFun f.map_op hf
 
-theorem P_models (h : P (Mod T) A) : Mod T A := by
+theorem p_models (h : ℙ (Mod T) A) : Mod T A := by
   obtain ⟨I,B,hb,rfl⟩ := h
   exact @piModels S T I (fun i => (B i).carrier) (fun i => (B i).model.ops) hb
 
-/-- Preservation in a single H-S-P step. -/
-theorem preserve (inc : ∀ B, K B → Mod T B) (h : HSP K A) : Mod T A := by
+/-- Preservation in a single ℍ-𝕊-ℙ step. -/
+theorem preserve (inc : ∀ B, K B → Mod T B) (h : 𝕍 K A) : Mod T A := by
   obtain ⟨C,⟨D,⟨I,B,hb,rfl⟩,j,hj⟩,f,hf⟩ := h
-  exact H_models ⟨C, Sub_models ⟨_, P_models ⟨I,B,fun i => inc _ (hb i),rfl⟩,
+  exact h_models ⟨C, s_models ⟨_, p_models ⟨I,B,fun i => inc _ (hb i),rfl⟩,
     j,hj⟩,f,hf⟩
 
 /-- The relatively free algebra, viewed in the bare signature. -/
@@ -163,7 +174,7 @@ theorem free_separates (K : ClassOf S) (X : Type u) :
 
 /-- Choose only a small family, even if K is a proper class relative to u.
 For a subsingleton the family is empty. -/
-theorem sub_product_iff : Sub (P K) A ↔ Separates K A := by
+theorem sub_product_iff : 𝕊 (ℙ K) A ↔ Separates K A := by
   constructor
   · rintro ⟨D,⟨I,B,hb,rfl⟩,f,hf⟩ x y ne
     apply Classical.byContradiction
@@ -185,46 +196,46 @@ theorem sub_product_iff : Sub (P K) A ↔ Separates K A := by
       hf ⟨(x,y),ne⟩ (congrFun h ⟨(x,y),ne⟩)
 
 theorem free_in_SP (K : ClassOf S) (X : Type u) :
-    Sub (P K) (relativelyFree K X) :=
+    𝕊 (ℙ K) (relativelyFree K X) :=
   sub_product_iff.mpr (free_separates K X)
 
 /-- The generator assignment is the identity on the underlying carrier. -/
-theorem representation (ha : Mod (Id K) A) : HSP K A := by
+theorem representation (ha : Mod (Id K) A) : 𝕍 K A := by
   let g := Free.lift (asModel ha) (id : A.carrier → A.carrier)
   exact ⟨_,free_in_SP K A.carrier,⟨g.toFun,g.map_op⟩,fun y => ⟨Free.gen (Id K) y,rfl⟩⟩
 
-theorem hsp_iff : HSP K A ↔ Mod (Id K) A :=
+theorem hsp_iff : 𝕍 K A ↔ Mod (Id K) A :=
   ⟨preserve (fun _ => member_models), representation⟩
 
-theorem hsp (K : ClassOf S) : HSP K = Mod (Id K) :=
+theorem hsp (K : ClassOf S) : 𝕍 K = Mod (Id K) :=
   funext fun _ => propext hsp_iff
 
 /-! ## Varieties and generated classes -/
 
 def Stable (K : ClassOf S) : Prop :=
-  (∀ B, H K B → K B) ∧ (∀ B, Sub K B → K B) ∧ (∀ B, P K B → K B)
+  (∀ B, ℍ K B → K B) ∧ (∀ B, 𝕊 K B → K B) ∧ (∀ B, ℙ K B → K B)
 
 theorem models_stable (T : Theory S) : Stable (Mod T) :=
-  ⟨fun _ => H_models, fun _ => Sub_models, fun _ => P_models⟩
+  ⟨fun _ => h_models, fun _ => s_models, fun _ => p_models⟩
 
-theorem extensive (ha : K A) : HSP K A := representation (member_models ha)
+theorem extensive (ha : K A) : 𝕍 K A := representation (member_models ha)
 
-theorem least (hl : Stable L) (inc : ∀ B, K B → L B) (ha : HSP K A) : L A := by
+theorem least (hl : Stable L) (inc : ∀ B, K B → L B) (ha : 𝕍 K A) : L A := by
   obtain ⟨C,⟨D,⟨I,B,hb,rfl⟩,j,hj⟩,f,hf⟩ := ha
   exact hl.1 _ ⟨C, hl.2.1 _ ⟨_, hl.2.2 _ ⟨I,B,fun i => inc _ (hb i),rfl⟩,
     j,hj⟩,f,hf⟩
 
-theorem stable_hsp (K : ClassOf S) : Stable (HSP K) := by
+theorem stable_hsp (K : ClassOf S) : Stable (𝕍 K) := by
   rw [hsp]
   exact models_stable _
 
-theorem monotone (inc : ∀ B, K B → L B) (ha : HSP K A) : HSP L A :=
+theorem monotone (inc : ∀ B, K B → L B) (ha : 𝕍 K A) : 𝕍 L A :=
   least (stable_hsp L) (fun B hb => extensive (inc B hb)) ha
 
-theorem fixed (hk : Stable K) : HSP K = K :=
+theorem fixed (hk : Stable K) : 𝕍 K = K :=
   funext fun _ => propext ⟨least hk (fun _ h => h), extensive⟩
 
-theorem idempotent (K : ClassOf S) : HSP (HSP K) = HSP K :=
+theorem idempotent (K : ClassOf S) : 𝕍 (𝕍 K) = 𝕍 K :=
   fixed (stable_hsp K)
 
 /-- Birkhoff's variety theorem in its closure formulation. -/
@@ -235,7 +246,7 @@ theorem variety_iff : (∃ T : Theory S, K = Mod T) ↔ Stable K := by
   · intro hk
     exact ⟨Id K, (fixed hk).symm.trans (hsp K)⟩
 
-theorem same_identities (K : ClassOf S) : Id (HSP K) = Id K := by
+theorem same_identities (K : ClassOf S) : Id (𝕍 K) = Id K := by
   funext n l r
   apply propext
   constructor
@@ -243,7 +254,7 @@ theorem same_identities (K : ClassOf S) : Id (HSP K) = Id K := by
   · intro e B hb
     exact @Models.holds S (Id K) _ B.model.ops (hsp_iff.mp hb) n l r e
 
-theorem generated_eq_iff : HSP K = HSP L ↔ Id K = Id L := by
+theorem generated_eq_iff : 𝕍 K = 𝕍 L ↔ Id K = Id L := by
   constructor
   · intro h
     rw [← same_identities K, h, same_identities]
@@ -283,7 +294,7 @@ def finiteFree (T : Theory S) : ClassOf S := fun B =>
     Free.raw (Free.model T (ULift.{u} (Fin n))).ops⟩ : Alg S)
 
 /-- To test an n-variable law it suffices to use the n free generators. -/
-theorem finiteFree_generates (T : Theory S) : HSP (finiteFree T) = Mod T := by
+theorem finiteFree_generates (T : Theory S) : 𝕍 (finiteFree T) = Mod T := by
   funext B
   apply propext
   constructor

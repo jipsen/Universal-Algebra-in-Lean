@@ -202,7 +202,7 @@ private def axiomRule (cls : Name) (rule : Law) : CommandElabM Unit := do
   elabCommand (← `(theorem $name:ident {$X:ident : Type _} $args:bracketedBinder* :
       $der $lhs $rhs := by
     have h := Equational.Derives.axiom_ $ax (show Fin $n → $tm $X from $sub)
-    simp only [Equational.Term.instantiate, Equational.eval,
+    simp only [Equational.Term.instantiate, Equational.eval, Equational.TermOn.eval, Equational.Term.var, Equational.Term.app,
       Equational.eval_cons, Equational.eval_nil] at h
     exact h))
 

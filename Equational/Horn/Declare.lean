@@ -1,6 +1,6 @@
 import Equational.Horn.Universal
 import Equational.Reflect
-import Equational.Bridge
+import Equational.ElabSupport
 
 namespace Equational.Horn
 theorem allCons {X : Type} {P : X → Prop} {x : X} {l : List X}
@@ -12,7 +12,7 @@ theorem allCons {X : Type} {P : X → Prop} {x : X} {l : List X}
 
 theorem forallNil {X : Type} (p : X → Prop) : (∀ x ∈ ([] : List X), p x) ↔ True := by simp
 namespace Generate
-open Lean Meta Elab Command Parser.Term Reflect
+open Lean Meta Elab Command Parser.Term Reflect ElabSupport
 
 inductive Atomic where
   | eq (x y : Tree)
@@ -73,13 +73,8 @@ private def readClass (cls : Name) : MetaM (Array Op × Array Op × Array Rule) 
         | .inr l => laws := laws.push l
       return (fs.map Prod.fst,rs.map Prod.fst,laws)
 
-private def num (n : Nat) : Lean.Term := ⟨Syntax.mkNumLit (toString n)⟩
-private def tuple (xs : Array Lean.Term) : CommandElabM Lean.Term := do
-  let mut t ← `(Equational.nil)
-  for x in xs.reverse do t ← `(Equational.cons $x $t)
-  return t
 private partial def expr (cls : Name) : Tree → CommandElabM Lean.Term
-  | .var i => `(Equational.Term.var $(num i))
+  | .var i => `(Equational.Term.var $(numeral i))
   | .app f args => do
     let v ← tuple (← args.mapM (expr cls))
     `(Equational.Term.app $(mkCIdent (cls ++ `Func ++ f)) $v)
@@ -95,13 +90,13 @@ private def encode (cls : Name) : Atomic → CommandElabM Lean.Term
 private def family (id : Name) (ops : Array Op) : CommandElabM Unit := do
   let ty := mkIdent id
   let ctors ← ops.mapM fun op =>
-    `(Parser.Command.ctor| | $(mkIdent op.field):ident : $ty $(num op.arity))
+    `(Parser.Command.ctor| | $(mkIdent op.field):ident : $ty $(numeral op.arity))
   elabCommand (← `(inductive $ty:ident : Nat → Type where $ctors:ctor*))
 
 private def project (op : Op) (args : Array Lean.Term) : CommandElabM Lean.Term := do
   let mut obj ← `(c)
   for f in op.path do obj ← `(@$(mkCIdent f) A $obj)
-  let vs ← (Array.range op.arity).mapM fun i => `(xs $(num i))
+  let vs ← (Array.range op.arity).mapM fun i => `(xs $(numeral i))
   `(@$(mkCIdent op.proj) A $obj $vs* $args*)
 
 private def reader (id : Name) (ops : Array Op) (ty : Lean.Term) : CommandElabM Lean.Term := do
@@ -122,22 +117,15 @@ private def proof (rs : Array Rule) : CommandElabM Lean.Term := do
     p ← `(allCons (fun xs hyps => $rhs) $p)
   return p
 
-private def args (n : Nat) (fn : Lean.Term → CommandElabM Lean.Term) : CommandElabM Lean.Term := do
-  let xs ← (Array.range n).mapM fun _ => mkIdent <$> liftCoreM (mkFreshUserName `x)
-  let v ← tuple (xs.map fun x => ⟨x.raw⟩)
-  let t ← fn v
-  if xs.isEmpty then return t
-  `(fun $xs* => $t)
-
 private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) : CommandElabM Unit := do
   let mut fields := #[]
   for op in fs do
     let sym := mkCIdent (cls ++ `Func ++ op.field)
-    let t ← args op.arity fun x => `(M.act $sym $x)
+    let t ← abstractArgs op.arity fun x => `(M.act $sym $x)
     fields := fields.push (← `(structInstField| $(mkIdent op.field):ident := $t))
   for op in rs do
     let sym := mkCIdent (cls ++ `Rel ++ op.field)
-    let t ← args op.arity fun x => `(M.rel $sym $x)
+    let t ← abstractArgs op.arity fun x => `(M.rel $sym $x)
     fields := fields.push (← `(structInstField| $(mkIdent op.field):ident := $t))
   let mut i := 0
   let mut j := 0
@@ -147,11 +135,11 @@ private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) : CommandEl
     for _ in [:k] do h ← `(List.Mem.tail _ $h)
     let pp ← if l.goal.isSome then `(m.1 _ $h) else `(m.2 _ $h)
     if l.goal.isSome then i := i+1 else j := j+1
-    let t ← args l.op.arity fun x => `(by
+    let t ← abstractArgs l.op.arity fun x => `(by
       have z := $pp $x
       simp only [List.forall_mem_cons,forallNil,
         and_true,true_implies,and_imp,Sat,Fact.map,Obj.trueAt,Function.comp_def,
-        Obj.eval,Equational.eval,Equational.eval_cons,Equational.eval_nil] at z
+        Obj.eval,Equational.eval, Equational.TermOn.eval, Equational.Term.var, Equational.Term.app,Equational.eval_cons,Equational.eval_nil] at z
       exact z)
     fields := fields.push (← `(structInstField| $(mkIdent l.op.field):ident := $t))
   let sig := mkCIdent (cls ++ `sig)
@@ -178,11 +166,11 @@ private def generate (id : Ident) : CommandElabM Unit := do
     let mut neg := #[]
     for l in laws do
       let ps ← l.premises.mapM (encode cls)
-      let n := num l.op.arity
+      let n := numeral l.op.arity
       match l.goal with
       | some a =>
         let g ← encode cls a
-        pos := pos.push (← `(Clause.mk $n [$ps,*] $g))
+        pos := pos.push (← `(PositiveClause.mk $n [$ps,*] $g))
       | none => neg := neg.push (← `(Denial.mk $n [$ps,*]))
     elabCommand (← `(def $(name `laws):ident : List (Clause $sig) := [$pos,*]))
     elabCommand (← `(def $(name `denials):ident : List (Denial $sig) := [$neg,*]))

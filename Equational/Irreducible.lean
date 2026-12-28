@@ -51,49 +51,82 @@ theorem maximal_avoiding {b p : α} (hp : Compact.{u,u} p) (ne : ¬ p ≤ b) :
   have bm := hm.1.elim (fun e => k b ⟨.inl (refl _),ne⟩ e) id
   exact ⟨m,bm,hm.2,fun y h g => Classical.byContradiction
     fun e => g (k y ⟨.inr (trans bm h),e⟩ h)⟩
+/-- Completely meet-irreducible, including the empty-meet test. -/
+def CMI (c : α) : Prop := ∀ P : α → Prop, infimum P = c → P c
+
 end CompleteOrder
 
-variable {S : Nat → Type s} {T : Theory S} {A : Type u} {a : Model T A}
-namespace Congruence
-/-- Complete meet irreducibility, including the empty meet test. -/
-def CMI (θ : Congruence a) : Prop :=
-  ∀ (P : Congruence a → Prop), infimum P = θ → P θ
+namespace FactBasis
+variable {C F : Type u} [LE C] [CompleteOrder C] (B : FactBasis C F)
 
-theorem cmi_iff (θ : Congruence a) : θ.CMI ↔
-    ∃ x y, ¬ θ.r x y ∧ ∀ d : Congruence a, θ ≤ d → ¬ d ≤ θ → d.r x y := by
+omit [CompleteOrder C] in
+theorem single_le {p : F} {c : C} : B.gen [p] ≤ c ↔ B.has c p := by
+  rw [B.test]
+  simp
+
+theorem cmi_iff (c : C) : CompleteOrder.CMI c ↔
+    ∃ p, ¬ B.has c p ∧ ∀ d : C, c ≤ d → ¬ d ≤ c → B.has d p := by
   classical
   constructor
   · intro h
-    let P := fun d : Congruence a => θ ≤ d ∧ ¬ d ≤ θ
-    have k : ¬ infimum P ≤ θ := fun e =>
+    let P := fun d : C => c ≤ d ∧ ¬ d ≤ c
+    have k : ¬ infimum P ≤ c := fun e =>
       (h P (antisymm e (greatest fun _ g => g.1))).2 (refl _)
     apply Classical.byContradiction
     intro bad
     apply k
-    intro x y e
-    exact Classical.byContradiction fun ne => bad ⟨x,y,ne,fun d g l => e d ⟨g,l⟩⟩
-  · rintro ⟨x,y,ne,h⟩ P rfl
+    apply B.order
+    intro p e
+    apply Classical.byContradiction
+    intro ne
+    exact bad ⟨p,ne,fun d g l => B.single_le.mp
+      (trans (B.single_le.mpr e) (lower (p := P) ⟨g,l⟩))⟩
+  · rintro ⟨p,ne,h⟩ P rfl
     apply Classical.byContradiction
     intro bad
     apply ne
+    apply B.single_le.mp
+    apply greatest
     intro d hd
-    exact h d (lower hd) (fun k => bad ((antisymm k (lower hd)) ▸ hd))
+    exact B.single_le.mpr (h d (lower hd) (fun k => bad ((antisymm k (lower hd)) ▸ hd)))
+
+theorem separate (h : B.Supports.{u,u}) {c : C} {p : F} (n : ¬ B.has c p) :
+    ∃ d, c ≤ d ∧ CompleteOrder.CMI d ∧ ¬ B.has d p := by
+  obtain ⟨d,g,ne,k⟩ := maximal_avoiding (B.compact_gen h [p])
+    (b := c) (mt B.single_le.mp n)
+  exact ⟨d,g,(B.cmi_iff d).mpr ⟨p,mt B.single_le.mpr ne,
+    fun e l r => B.single_le.mp (k e l r)⟩,mt B.single_le.mpr ne⟩
+
+theorem meet_cmi (h : B.Supports.{u,u}) (c : C) :
+    infimum (fun d : C => c ≤ d ∧ CompleteOrder.CMI d) = c := by
+  apply antisymm _ (greatest fun _ k => k.1)
+  apply B.order
+  intro p e
+  apply Classical.byContradiction
+  intro n
+  obtain ⟨d,g,k,ne⟩ := B.separate h n
+  exact ne (B.single_le.mp (trans (B.single_le.mpr e) (lower ⟨g,k⟩)))
+
+end FactBasis
+
+variable {S : Nat → Type s} {T : Theory S} {A : Type u} {a : Model T A}
+namespace Congruence
+abbrev CMI (θ : Congruence a) : Prop := CompleteOrder.CMI θ
+
+theorem cmi_iff (θ : Congruence a) : θ.CMI ↔
+    ∃ x y, ¬ θ.r x y ∧ ∀ d : Congruence a, θ ≤ d → ¬ d ≤ θ → d.r x y := by
+  change CompleteOrder.CMI θ ↔ _
+  rw [(basis a).cmi_iff]
+  exact ⟨fun ⟨⟨x,y⟩,h,k⟩ => ⟨x,y,h,k⟩,fun ⟨x,y,h,k⟩ => ⟨(x,y),h,k⟩⟩
 
 theorem separate (θ : Congruence a) {x y} (h : ¬ θ.r x y) :
-    ∃ d : Congruence a, θ ≤ d ∧ d.CMI ∧ ¬ d.r x y := by
-  obtain ⟨d,g,ne,k⟩ := maximal_avoiding (principal_compact (a := a) x y)
-    (b := θ) (fun e => h (principal_le.mp e))
-  have nd : ¬ d.r x y := fun e => ne (principal_le.mpr e)
-  exact ⟨d,g,(cmi_iff d).mpr ⟨x,y,nd,fun c l r => principal_le.mp (k c l r)⟩,nd⟩
+    ∃ d : Congruence a, θ ≤ d ∧ d.CMI ∧ ¬ d.r x y :=
+  (basis a).separate (fun {_I} f {p} e => finite_support f (x := p.1) (y := p.2) e)
+    (p := (x,y)) h
 
 theorem meet_cmi (θ : Congruence a) :
-    infimum (fun d : Congruence a => θ ≤ d ∧ d.CMI) = θ := by
-  apply antisymm _ (greatest fun _ h => h.1)
-  intro x y e
-  apply Classical.byContradiction
-  intro h
-  obtain ⟨d,k,g,ne⟩ := θ.separate h
-  exact ne (e d ⟨k,g⟩)
+    infimum (fun d : Congruence a => θ ≤ d ∧ d.CMI) = θ :=
+  (basis a).meet_cmi (fun {_I} f {p} e => finite_support f (x := p.1) (y := p.2) e) θ
 end Congruence
 
 /-- SI excludes subsingleton algebras. -/

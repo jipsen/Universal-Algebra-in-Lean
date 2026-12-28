@@ -16,7 +16,7 @@ abbrev syntaxAlg (S : Nat → Type u) (n : Nat) : Alg S :=
   ⟨TermOn S (Fin n),Free.raw TermOn.ops⟩
 abbrev inst {n} (t : Term S n) := t.instantiate TermOn.var
 def hyp (c : Clause S) (p q : TermOn S (Fin c.n)) :=
-  ∃ e ∈ c.assumptions, inst e.1 = p ∧ inst e.2 = q
+  ∃ e ∈ c.premises, inst e.1 = p ∧ inst e.2 = q
 
 def Derivable (T : Clause S → Prop) (c : Clause S) :=
   Proof T (syntaxAlg S c.n) (hyp c) (inst c.goal.1) (inst c.goal.2)

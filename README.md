@@ -1,4 +1,4 @@
-# Equational classes for Lean 4 · 0.14.1
+# Equational classes for Lean 4 · 0.15.0 (development)
 
 [![CI](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml/badge.svg)](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25659660.svg)](https://doi.org/10.5281/zenodo.25659660)
@@ -8,6 +8,8 @@
 **License:** [Apache License 2.0](LICENSE).
 
 Version 0.14.1 adds corrected continuous integration and citation metadata; the mathematical source is unchanged from version 0.14.0.
+
+The development branch consolidates the foundations; see [the migration guide](REFACTORING.md).
 
 Version 0.14 develops [AM–AT and AX](Extensions.md), including complete residuated lattices of cuts, canonical extensions, bounded maps, atomic HSP, finite search and Mathlib categories.
 
@@ -338,8 +340,8 @@ Run `lake build` with Lean 4.37.1. No mathlib dependency is needed.
 
 For a signature S in Type u, Alg S bundles a carrier in Type u with operations
 via Algebra (Free.noLaws S). A class is a predicate on these bundles.
-H uses onto homomorphisms, Sub uses injective homomorphisms, and P uses
-dependent products indexed in Type u, including the empty product. Sub
+ℍ uses onto homomorphisms, 𝕊 uses injective homomorphisms, and ℙ uses
+dependent products indexed in Type u, including the empty product. 𝕊
 therefore includes isomorphic copies. Empty carriers are allowed when the
 signature permits them.
 
@@ -348,7 +350,7 @@ signature permits them.
 * sub_product_iff characterizes embeddability in a product by separation of pairs.
 * free_in_SP embeds the relatively free algebra by choosing separating maps.
 * representation maps that algebra onto a given model by evaluation at the identity.
-* hsp gives HSP K = Mod (Id K). variety_iff characterizes equational classes.
+* hsp gives 𝕍 K = Mod (Id K). variety_iff characterizes equational classes.
 * least, monotone, idempotent, same_identities, generated_eq_iff and
   identities_closed describe the two closure operators.
 * single_generator specializes to powers of one algebra. finiteFree_generates
@@ -372,12 +374,11 @@ example : (V ⊔ W).fcon.variety = V ⊔ W := Variety.fcon_roundtrip _
 
 The blackboard-bold names are ordinary namespaced Lean identifiers.
 For the identity operator use `Birkhoff.Id` to avoid Lean's built-in Id.
-The original H, Sub, P and HSP remain available. The three constituent
-operators act on predicates on bundled algebras. In particular P takes
-literal products, and Sub includes isomorphic copies. The composite 𝕍
+The three constituent operators act on predicates on bundled algebras.
+In particular ℙ takes literal products, and 𝕊 includes isomorphic copies. The composite 𝕍
 is a closure operator under literal class inclusion.
 
-* [Variety](Equational/Variety.lean) defines a dependency-free
+* [CompleteOrder](Equational/CompleteOrder.lean) defines a dependency-free
   CompleteOrder with arbitrary infima and derived suprema. Use iInf and
   iSup for indexed families, including empty families. Open the
   Equational.CompleteOrder scope for ⊓, ⊔, ⊤ and ⊥. These are local
