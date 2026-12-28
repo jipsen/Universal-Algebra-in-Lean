@@ -32,3 +32,4 @@ import Equational.Extension.Dual
 import Equational.Extension.Export
 
 import Equational.Horn.Algebraic
+import Equational.Universal

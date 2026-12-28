@@ -1,4 +1,4 @@
-import Equational.Horn.Universal
+import Equational.Universal.Representation
 import Equational.Reflect
 import Equational.ElabSupport
 
@@ -11,6 +11,10 @@ theorem allCons {X : Type} {P : X → Prop} {x : X} {l : List X}
   · exact t a k
 
 theorem forallNil {X : Type} (p : X → Prop) : (∀ x ∈ ([] : List X), p x) ↔ True := by simp
+theorem existsCons {X : Type} (P : X → Prop) (x : X) (l : List X) :
+    (∃ a ∈ x::l, P a) ↔ P x ∨ ∃ a ∈ l, P a := by simp
+theorem existsNil {X : Type} (P : X → Prop) : (∃ a ∈ ([] : List X), P a) ↔ False := by simp
+
 namespace Generate
 open Lean Meta Elab Command Parser.Term Reflect ElabSupport
 
@@ -21,7 +25,7 @@ inductive Atomic where
 structure Rule where
   op : Op
   premises : Array Atomic
-  goal : Option Atomic
+  goals : Array Atomic
   deriving Inhabited
 
 private def atom (fs rs : Array (Op × Expr)) (xs : Array Expr) (proj : Name)
@@ -35,7 +39,7 @@ private def atom (fs rs : Array (Op × Expr)) (xs : Array Expr) (proj : Name)
       return .rel r.field (← (t.getAppArgsN r.arity).mapM (reify fs xs proj))
   throwError "expected an equation or relation application in {proj}, got {t}"
 
-private def readClass (cls : Name) : MetaM (Array Op × Array Op × Array Rule) := do
+private def readClass (cls : Name) (multi : Bool) : MetaM (Array Op × Array Op × Array Rule) := do
   let env ← getEnv
   unless isClass env cls && isStructure env cls do throwError "expected a class"
   let d ← getConstInfoInduct cls
@@ -65,7 +69,13 @@ private def readClass (cls : Name) : MetaM (Array Op × Array Op × Array Rule) 
           if t == A || t.isProp then
             unless ps.isEmpty do throwError "conditional operations are unsupported"
             return (op,Sum.inl t.isProp)
-          let goal ← if t.isConstOf ``False then pure none else some <$> atom fs rs xs proj A t
+          let mut goal := #[]
+          if !t.isConstOf ``False then
+            let mut rest := t.consumeMData
+            while multi && rest.isAppOfArity ``Or 2 do
+              goal := goal.push (← atom fs rs xs proj A rest.appFn!.appArg!)
+              rest := rest.appArg!.consumeMData
+            goal := goal.push (← atom fs rs xs proj A rest)
           return (op,Sum.inr (Rule.mk op ps goal))
         match kind with
         | .inl true => rs := rs.push (op,fn)
@@ -106,7 +116,7 @@ private def reader (id : Name) (ops : Array Op) (ty : Lean.Term) : CommandElabM 
     `(fun xs => $rhs)
   `(fun {n} f => @$(mkCIdent (id ++ `casesOn)) (fun k _ => (Fin k → A) → $ty) n f $cs*)
 
-private def proof (rs : Array Rule) : CommandElabM Lean.Term := do
+private def proof (rs : Array Rule) (multi := false) : CommandElabM Lean.Term := do
   let mut p ← `(fun _ h => nomatch h)
   for r in rs.reverse do
     let args ← (Array.range r.premises.size).mapM fun i => do
@@ -114,10 +124,15 @@ private def proof (rs : Array Rule) : CommandElabM Lean.Term := do
       for _ in [:i] do h ← `(List.Mem.tail _ $h)
       `(hyps _ $h)
     let rhs ← project r.op args
-    p ← `(allCons (fun xs hyps => $rhs) $p)
+    if multi then
+      p ← `(allCons (fun xs hyps => by
+        simp only [existsCons,existsNil,or_false]
+        exact $rhs) $p)
+    else
+      p ← `(allCons (fun xs hyps => $rhs) $p)
   return p
 
-private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) : CommandElabM Unit := do
+private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) (multi := false) : CommandElabM Unit := do
   let mut fields := #[]
   for op in fs do
     let sym := mkCIdent (cls ++ `Func ++ op.field)
@@ -131,13 +146,13 @@ private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) : CommandEl
   let mut j := 0
   for l in laws do
     let mut h ← `(List.Mem.head _)
-    let k := if l.goal.isSome then i else j
+    let k := if multi || !l.goals.isEmpty then i else j
     for _ in [:k] do h ← `(List.Mem.tail _ $h)
-    let pp ← if l.goal.isSome then `(m.1 _ $h) else `(m.2 _ $h)
-    if l.goal.isSome then i := i+1 else j := j+1
+    let pp ← if multi then `(m _ $h) else if !l.goals.isEmpty then `(m.1 _ $h) else `(m.2 _ $h)
+    if multi || !l.goals.isEmpty then i := i+1 else j := j+1
     let t ← abstractArgs l.op.arity fun x => `(by
       have z := $pp $x
-      simp only [List.forall_mem_cons,forallNil,
+      simp only [UC.At,existsCons,existsNil,or_false,List.forall_mem_cons,forallNil,
         and_true,true_implies,and_imp,Sat,Fact.map,Obj.trueAt,Function.comp_def,
         Obj.eval,Equational.eval, Equational.TermOn.eval, Equational.Term.var, Equational.Term.app,Equational.eval_cons,Equational.eval_nil] at z
       exact z)
@@ -145,15 +160,16 @@ private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) : CommandEl
   let sig := mkCIdent (cls ++ `sig)
   let th := mkCIdent (cls ++ `theory)
   let C := mkCIdent cls
+  let cond ← if multi then `(UC.Models $th M) else `(Universal.Models $th M)
   elabCommand (← `(abbrev $(mkIdent (cls ++ `ofObj)):ident (M : Obj $sig)
-    (m : Universal.Models $th M) : $C M := { $fields:structInstField,* }))
+    (m : $cond) : $C M := { $fields:structInstField,* }))
   elabCommand (← `(theorem $(mkIdent (cls ++ `roundtrip)):ident {X : Type _} (c : $C X) :
     $(mkCIdent (cls ++ `ofObj)) ($(mkCIdent (cls ++ `toObj)) c)
       ($(mkCIdent (cls ++ `models)) c) = c := rfl))
 
-private def generate (id : Ident) : CommandElabM Unit := do
+private def generate (id : Ident) (multi := false) : CommandElabM Unit := do
   let cls ← resolveGlobalConstNoOverload id
-  let (fs,rs,laws) ← liftTermElabM (readClass cls)
+  let (fs,rs,laws) ← liftTermElabM (readClass cls multi)
   withScope (fun s => {s with currNamespace := .anonymous}) do
     family (cls ++ `Func) fs
     family (cls ++ `Rel) rs
@@ -162,12 +178,36 @@ private def generate (id : Ident) : CommandElabM Unit := do
     elabCommand (← `(abbrev $(name `sig):ident : Signature :=
       ⟨$(ref `Func),$(ref `Rel)⟩))
     let sig := ref `sig
+    let act ← reader (cls ++ `Func) fs (← `(A))
+    let rel ← reader (cls ++ `Rel) rs (← `(Prop))
+    let C := mkCIdent cls
+    elabCommand (← `(abbrev $(name `toObj):ident {A : Type _} (c : $C A) : Obj $sig :=
+      ⟨⟨A,Free.raw ⟨$act⟩⟩,$rel⟩))
+    if multi then
+      let cs ← laws.mapM fun l => do
+        let ps ← l.premises.mapM (encode cls)
+        let gs ← l.goals.mapM (encode cls)
+        `(UniversalClause.mk $(numeral l.op.arity) [$ps,*] [$gs,*])
+      elabCommand (← `(def $(name `laws):ident : List (UniversalClause $sig) := [$cs,*]))
+      elabCommand (← `(def $(name `theory):ident : UC.Theory $sig :=
+        fun t => t ∈ $(ref `laws)))
+      let pr ← proof laws true
+      elabCommand (← `(theorem $(name `models):ident {A : Type _} (c : $C A) :
+          UC.Models $(ref `theory) ($(ref `toObj) c) := by
+        change ∀ a ∈ $(ref `laws), UC.Holds ($(ref `toObj) c) a
+        unfold $(ref `laws)
+        exact $pr))
+      elabCommand (← `(theorem $(name `universal_fixed):ident :
+          𝕌 (UC.Models $(ref `theory) : ClassOf.{0,0,0} $sig) = UC.Models $(ref `theory) :=
+        (UC.fixed.{0,0,0} _).mpr ⟨_,rfl⟩))
+      back cls fs rs laws true
+      return
     let mut pos := #[]
     let mut neg := #[]
     for l in laws do
       let ps ← l.premises.mapM (encode cls)
       let n := numeral l.op.arity
-      match l.goal with
+      match l.goals[0]? with
       | some a =>
         let g ← encode cls a
         pos := pos.push (← `(PositiveClause.mk $n [$ps,*] $g))
@@ -176,13 +216,8 @@ private def generate (id : Ident) : CommandElabM Unit := do
     elabCommand (← `(def $(name `denials):ident : List (Denial $sig) := [$neg,*]))
     elabCommand (← `(def $(name `theory):ident : Universal $sig :=
       ⟨fun t => t ∈ $(ref `laws),fun t => t ∈ $(ref `denials)⟩))
-    let act ← reader (cls ++ `Func) fs (← `(A))
-    let rel ← reader (cls ++ `Rel) rs (← `(Prop))
-    let C := mkCIdent cls
-    elabCommand (← `(abbrev $(name `toObj):ident {A : Type _} (c : $C A) : Obj $sig :=
-      ⟨⟨A,Free.raw ⟨$act⟩⟩,$rel⟩))
-    let p ← proof (laws.filter fun l => l.goal.isSome)
-    let q ← proof (laws.filter fun l => l.goal.isNone)
+    let p ← proof (laws.filter fun l => !l.goals.isEmpty)
+    let q ← proof (laws.filter fun l => l.goals.isEmpty)
     elabCommand (← `(theorem $(name `models):ident {A : Type _} (c : $C A) :
         Universal.Models $(ref `theory) ($(ref `toObj) c) := by
       constructor
@@ -193,6 +228,16 @@ private def generate (id : Ident) : CommandElabM Unit := do
         unfold $(ref `denials)
         exact $q))
     back cls fs rs laws
+
+elab "derive_universal " id:ident : command => generate id true
+elab "universal " decl:command : command => do
+  unless decl.raw.isOfKind ``Parser.Command.declaration &&
+      decl.raw[1].isOfKind ``Parser.Command.structure &&
+      decl.raw[1][0].isOfKind ``Parser.Command.classTk do
+    throwError "expected a class declaration"
+  let id : Ident := ⟨decl.raw[1][1][0]⟩
+  elabCommand decl
+  generate id true
 
 elab "derive_horn " id:ident : command => generate id
 elab "horn " decl:command : command => do

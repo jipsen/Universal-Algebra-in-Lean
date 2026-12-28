@@ -17,3 +17,4 @@ example {V : Type} (G : SimpleGraph V) :
 
 #print axioms equivalence
 #print axioms modelEquivalence
+#print axioms universalTheory_correct

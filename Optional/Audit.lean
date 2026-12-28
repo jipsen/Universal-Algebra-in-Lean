@@ -1,3 +1,4 @@
+import Equational.Universal
 import Equational.Horn.Algebraic
 import Tests.Extensions
 import Tests.Horn
@@ -223,3 +224,17 @@ import Tests.Products
 #print axioms Equational.Quasi.Rel.toHorn_le
 #print axioms Equational.FactBasis.meet_cmi
 #print axioms Equational.PredicateClosure.ofIntersections_closed
+#print axioms Equational.Horn.UC.QF.clauses_correct
+#print axioms Equational.Horn.UC.QF.embedding
+#print axioms Equational.Horn.UC.los_holds
+#print axioms Equational.Horn.UC.generated
+#print axioms Equational.Horn.UC.closed_iff
+#print axioms Equational.Horn.UC.duality
+#print axioms Equational.Horn.UC.compactness
+#print axioms Equational.Horn.UC.dually_algebraic
+#print axioms Equational.Horn.Finite.membership
+#print axioms Equational.Horn.UC.conservative_not_horn
+#print axioms Equational.Horn.UC.ResiduatedChain.roundtrip
+#print axioms Equational.Birkhoff.finite_universal
+#print axioms Equational.Birkhoff.qu
+#print axioms Equational.Birkhoff.vu

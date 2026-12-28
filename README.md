@@ -1,4 +1,4 @@
-# Equational classes for Lean 4 · 0.15.0
+# Equational classes for Lean 4 · 0.16.0 (development)
 
 [![CI](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml/badge.svg)](https://github.com/jipsen/Universal-Algebra-in-Lean/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25729002.svg)](https://doi.org/10.5281/zenodo.25729002)
@@ -6,6 +6,8 @@
 **Companion project:** [CAL-db: Categories, Algebras and Logics](https://github.com/jipsen/CAL-db) is a mathematical knowledge base of algebraic structures, related logics, and categories. This repository develops the complementary Lean 4 infrastructure for formalization; the two projects are maintained separately.
 
 **License:** [Apache License 2.0](LICENSE).
+
+Version 0.16.0 introduces [universal classes](Universal.md), including disjunctive axioms, the representation theorem, compactness, finite membership and a Mathlib translation. The DOI below the title identifies the published v0.15.0 release.
 
 Version 0.15.0 unifies term syntax, fully invariant congruences and positive Horn clauses. It shares proofs about algebraic lattices and closure systems, standardizes ℍ, 𝕊, ℙ and 𝕍, and consolidates finite enumeration and declaration helpers. See the [migration guide](REFACTORING.md) for API changes.
 
