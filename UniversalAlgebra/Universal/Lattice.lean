@@ -45,7 +45,7 @@ theorem finiteSupport {I : Type (max s r)} (f : I → Theory L) {c : UniversalCl
     exact Classical.byContradiction fun z =>
       n ⟨A,fun i k a t => g a ⟨_,List.mem_map.mpr ⟨i,k,rfl⟩,t⟩,z⟩
   obtain ⟨D,k⟩ := Classical.skolem.mp ex
-  obtain ⟨U,hu⟩ := (Quasi.cones X).extend (by rintro ⟨l,t⟩; exact t l (fun _ k => k))
+  obtain ⟨U,hu⟩ := IndexFilter.fine X
   have m : Holds (ultra U D) c := by
     apply h (ultra U D)
     rintro a ⟨i,t⟩

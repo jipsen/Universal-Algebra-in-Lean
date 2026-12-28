@@ -12,21 +12,22 @@ also reason about the equations themselves.
 Start with the [library map](docs/Overview.md) for subject imports,
 the [declaration guide](docs/Declarations.md) for Lean commands, or
 the [finite computation guide](docs/Finite.md) for executable searches.
+For existing projects, see the [migration guide and import map](CHANGELOG.md).
 
 ## Which kind of class do you need?
 
-| If your axioms say… | Use | Example |
-|---|---|---|
-| Two terms are equal | `equational class` | A band satisfies associativity and $x^2=x$. |
-| Equations imply an equation | [`quasiequational class`](docs/Quasivarieties.md) | Left cancellation says $xy=xz$ implies $y=z$. |
-| Atomic premises imply an atom or a contradiction | `horn class` | A directed graph has no loops if $E(x,x)$ implies false. |
-| Atomic premises imply a disjunction of atoms, possibly empty | `universal class` | A linear order satisfies $x≤y$ or $y≤x$. |
+| Axioms | New Lean class | Existing class | Example |
+|---|---|---|---|
+| Equations | `equational class` | `derive_equational` or `derive_theory` | [Bands](Examples/Basic/Bands.lean) |
+| Equations imply an equation | `quasiequational class` | `derive_quasiequational` | [Left cancellation](Examples/Basic/Cancellation.lean) |
+| Atoms imply one atom or false | `horn class` | `derive_horn` | [Loopless graphs](docs/Horn.md) |
+| Atoms imply a disjunction of atoms | `universal class` | `derive_universal` | [Conservative operations](Examples/Universal/Selector.lean) |
 
 All variables are universally quantified. In a mixed signature an atom
 is an equation or a relation applied to terms. An empty disjunction means
 false. This lets you express forbidden configurations as well as positive laws.
 
-## Try it
+## Installation
 
 With Lean's toolchain manager installed, run the following commands.
 The core library has no external package dependencies. The default build
@@ -37,6 +38,29 @@ git clone https://github.com/jipsen/Universal-Algebra-in-Lean.git
 cd Universal-Algebra-in-Lean
 lake build
 ```
+
+### Use as a dependency
+
+For a sibling checkout, add the following to the consuming project's
+`lakefile.toml`, adjust the path and run `lake build UniversalAlgebra`.
+
+```toml
+[[require]]
+name = "UniversalAlgebra"
+path = "../Universal-Algebra-in-Lean"
+```
+
+### Mathlib integration
+
+The [optional bridge](docs/Mathlib.md) connects the library to groups,
+simple graphs, ordered monoids, first-order logic and category theory.
+To build it from the repository root in a subshell, run
+
+```sh
+(cd MathlibBridge && lake update && lake exe cache get && lake build)
+```
+
+## Try it
 
 Save either example as `Try.lean` in the project root and run
 `lake env lean Try.lean`.
@@ -181,47 +205,6 @@ from the repository root.
 python3 -m tools.enumeration.residuated
 python3 -m tools.enumeration.verify_rl
 python3 -m tools.visualization.rl_view
-lake build
-```
-
-## Use from another Lake project
-
-### Migrating from v0.16.0
-
-The library, namespace and Lake package now use `UniversalAlgebra`.
-Change the dependency name from `equational` to `UniversalAlgebra` and
-run `lake update UniversalAlgebra` in the consuming project. Replace the
-`Equational` prefix in imports, `open` commands and qualified names.
-For example, `import Equational.HSP` becomes `import UniversalAlgebra.HSP`.
-The [library map](docs/Overview.md) lists the subject imports for new code.
-The commands `equational class` and `derive_equational` are unchanged.
-
-### Local dependency
-
-For a sibling checkout, add this dependency to your project's `lakefile.toml`,
-adjusting the path as needed. Run `lake build UniversalAlgebra` and use
-`import UniversalAlgebra` in your Lean files.
-
-```toml
-[[require]]
-name = "UniversalAlgebra"
-path = "../Universal-Algebra-in-Lean"
-```
-
-### Mathlib integration
-
-The separate [Mathlib bridge](MathlibBridge/Bridge.lean) connects groups,
-simple graphs and ordered monoids to Mathlib. It translates Horn and
-universal theories into first-order logic and proves that the translation
-preserves satisfaction in both directions. The [category constructions](MathlibBridge/Categories.lean)
-build on Mathlib's category theory library.
-
-To build both modules from the repository root, run
-
-```sh
-cd MathlibBridge
-lake update
-lake exe cache get
 lake build
 ```
 

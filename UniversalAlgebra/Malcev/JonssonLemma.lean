@@ -84,15 +84,16 @@ def coord (j : Algebra.Hom D (Algebra.pi F)) (P : I → Prop) : Congruence D.mod
 
 /-- The complements of the sets whose coordinate kernel is not below θ
 form a proper filter. The ultrafilter extending it has kernel below θ. -/
-theorem separating_ultra (j : Algebra.Hom D (Algebra.pi F))
-    (inj : ∀ ⦃x y⦄, j x = j y → x = y) (cd : Distributive D.model)
-    (θ : Congruence D.model) (h : θ.CMI) :
+theorem coordinate_ultra (j : Algebra.Hom D (Algebra.pi F))
+    (inj : ∀ ⦃x y⦄, j x = j y → x = y) (θ : Congruence D.model)
+    (properPair : ∃ x y, ¬ θ.r x y)
+    (prime : ∀ p q, coord j p ⊓ coord j q ≤ θ → coord j p ≤ θ ∨ coord j q ≤ θ) :
     ∃ U : Ultra I, ∀ ⦃x y⦄, U.mem (fun i => j x i = j y i) → θ.r x y := by
   classical
   let G : IndexFilter I := {
     mem p := ¬ coord j (fun i => ¬ p i) ≤ θ
     full := by
-      obtain ⟨x,y,ne,_⟩ := (cmi_iff θ).mp h
+      obtain ⟨x,y,ne⟩ := properPair
       exact fun k => ne (k (x := x) (y := y) fun _ t => False.elim (t trivial))
     up := by
       intro p q hp g k
@@ -106,7 +107,7 @@ theorem separating_ultra (j : Algebra.Hom D (Algebra.pi F))
         by_cases g : p i
         · exact (split e).2 i (fun t => hi ⟨g,t⟩)
         · exact (split e).1 i g
-      exact (h.prime cd _ _ l).elim hp hq }
+      exact (prime _ _ l).elim hp hq }
   have proper : ¬ G.mem (fun _ => False) := by
     intro k
     apply k
@@ -126,6 +127,13 @@ theorem separating_ultra (j : Algebra.Hom D (Algebra.pi F))
       exact bad fun _ _ t => g fun i hi => t i (Classical.byContradiction hi)
     exact U.proper (U.up (U.both e (le _ k)) fun _ g => g.2 g.1)
   exact l fun _ t => t
+
+theorem separating_ultra (j : Algebra.Hom D (Algebra.pi F))
+    (inj : ∀ ⦃x y⦄, j x = j y → x = y) (cd : Distributive D.model)
+    (θ : Congruence D.model) (h : θ.CMI) :
+    ∃ U : Ultra I, ∀ ⦃x y⦄, U.mem (fun i => j x i = j y i) → θ.r x y := by
+  obtain ⟨x,y,ne,_⟩ := (cmi_iff θ).mp h
+  exact coordinate_ultra j inj θ ⟨x,y,ne⟩ (fun _ _ => h.prime cd _ _)
 
 def ClassCD (K : ClassOf S) := ∀ A, K A → Distributive A.model
 

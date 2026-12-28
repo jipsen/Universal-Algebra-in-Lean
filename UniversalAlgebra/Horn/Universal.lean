@@ -26,21 +26,12 @@ theorem into_ultra (h : (universalLaws K).Models M) :
     intro t ht
     obtain ⟨w,g,rfl⟩ := List.mem_map.mp ht
     exact Row.realize e d w fun x hx => k x (List.mem_flatMap.mpr ⟨w,g,hx⟩)
-  obtain ⟨U,hu⟩ := (Quasi.cones (Row M)).extend (by rintro ⟨l,t⟩; exact t l (fun _ k => k))
-  obtain ⟨B,b⟩ := Classical.skolem.mp loc
-  obtain ⟨g,k⟩ := Classical.skolem.mp (fun i => (b i).2)
-  let d := agreement U B
-  let t : M → pi B := fun x i => g i x
-  have row (w : Row M) : U.mem (fun i => Row.OK (B i) (g i) w) :=
-    hu _ ⟨[w],fun i l => k i w (l (by simp))⟩
-  refine ⟨_,⟨_,B,U,fun i => (b i).1,rfl⟩,⟨⟨⟨d.q.toFun ∘ t,?_⟩,?_⟩⟩⟩
-  · intro m op x
-    apply Eq.trans _ (d.q.map_op op (t ∘ x))
-    apply d.eqPart.mkQ_eq_mkQ.mpr
-    exact row (.op op x)
-  · intro m p x z
-    apply (d.exact_q (.rel p (t ∘ x))).mpr
-    exact row (.rel p x z)
+  obtain ⟨U,B,b,g,_,row⟩ := IndexFilter.realizeDiagram K
+    (fun D (_ : M → D) => True) (fun D f (w : Row M) => Row.OK D f w) (by
+      intro l
+      obtain ⟨D,k,f,g⟩ := loc l
+      exact ⟨D,k,f,trivial,g⟩)
+  exact ⟨_,⟨_,B,U,b,rfl⟩,⟨diagramHom U B g row⟩⟩
 
 theorem universal_generated (K : ClassOf.{s,r,max s r u} L) :
     𝕊 (nonemptyProducts (ℙᵤ K)) = (universalLaws K).Models := by

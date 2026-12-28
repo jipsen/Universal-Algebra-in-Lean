@@ -8,7 +8,7 @@ variable {S : Nat → Type u} {T : Clause S → Prop} {A : Alg S}
 
 def RD (T : Clause S → Prop) (A : Alg S) :=
   ∀ a b c : Rel T A, a ⊓ (b ⊔ c) ≤ (a ⊓ b) ⊔ (a ⊓ c)
-def RCD (T : Clause S → Prop) := ∀ A, ModelsOf T A → RD T A
+def RelativelyCongruenceDistributive (T : Clause S → Prop) := ∀ A, ModelsOf T A → RD T A
 
 namespace Rel
 def Prime (d : Rel T A) := ∀ b c : Rel T A, b ⊓ c ≤ d → b ≤ d ∨ c ≤ d
@@ -64,10 +64,10 @@ theorem prime_finite {d : Rel T A} (p : d.Prime) (L : List (Rel T A))
     exact ⟨b,by simp [hb],g⟩
 end Rel
 
-theorem rcd_iff : RCD T ↔ ∀ A, ModelsOf T A → ∀ d : Rel T A, d.CMI → d.Prime :=
+theorem rcd_iff : RelativelyCongruenceDistributive T ↔ ∀ A, ModelsOf T A → ∀ d : Rel T A, d.CMI → d.Prime :=
   ⟨fun h A a => Rel.rd_iff.mp (h A a),fun h A a => Rel.rd_iff.mpr (h A a)⟩
 
-theorem rsi_prime (h : RCD T) (a : ModelsOf T A) (r : RSI T A) :
+theorem rsi_prime (h : RelativelyCongruenceDistributive T) (a : ModelsOf T A) (r : RelativelySubdirectlyIrreducible T A) :
     (⊥ : Rel T A).Prime := (rcd_iff.mp h) A a _ r
 
 namespace Rel

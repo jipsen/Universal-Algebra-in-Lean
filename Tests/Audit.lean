@@ -237,10 +237,15 @@ import Tests.Basic.Products
 #print axioms UniversalAlgebra.Horn.UC.conservative_not_horn
 #print axioms UniversalAlgebra.Horn.UC.ResiduatedChain.roundtrip
 #print axioms UniversalAlgebra.Birkhoff.finite_universal
-#print axioms UniversalAlgebra.Birkhoff.qu
-#print axioms UniversalAlgebra.Birkhoff.vu
+#print axioms UniversalAlgebra.Birkhoff.quasivariety_universal
+#print axioms UniversalAlgebra.Birkhoff.variety_universal
 
 #print axioms Examples.Cancellation.LeftCancellativeSemigroup.models
 #print axioms Examples.Cancellation.LeftCancellativeSemigroup.roundtrip
 #print axioms Examples.Cancellation.LeftCancellativeSemigroup.complete
 #print axioms Examples.Cancellation.LeftCancellativeSemigroup.axiomatized
+
+#print axioms UniversalAlgebra.PredicateClosure.absorb
+#print axioms UniversalAlgebra.IndexFilter.realizeDiagram
+#print axioms UniversalAlgebra.Horn.diagramHom
+#print axioms UniversalAlgebra.Birkhoff.coordinate_ultra

@@ -75,25 +75,42 @@ private theorem q_mono {J : ClassOf S} (i : ∀ B, K B → J B) (h : Quasi.ℚ K
 private theorem q_idem (K : ClassOf S) : Quasi.ℚ (Quasi.ℚ K) = Quasi.ℚ K :=
   (Quasi.fixed _).mpr ⟨_,Quasi.generated K⟩
 
-theorem uq (K : ClassOf S) : 𝕌 (Quasi.ℚ K) = Quasi.ℚ K := by
-  funext A
-  exact propext ⟨fun h => (congrFun (q_idem K) A).mp (u_le_q h),u_ext⟩
-theorem qu (K : ClassOf S) : Quasi.ℚ (𝕌 K) = Quasi.ℚ K := by
-  funext A
-  exact propext ⟨fun h => (congrFun (q_idem K) A).mp (q_mono (fun _ => u_le_q) h),
-    q_mono (fun _ => u_ext)⟩
-theorem qv (K : ClassOf S) : Quasi.ℚ (𝕍 K) = 𝕍 K := by
-  funext A
-  exact propext ⟨fun h => (congrFun (idempotent K) A).mp (Quasi.quasi_le_variety _ h),q_ext⟩
-theorem vq (K : ClassOf S) : 𝕍 (Quasi.ℚ K) = 𝕍 K := by
-  funext A
-  exact propext ⟨least (stable_hsp K) (fun _ => Quasi.quasi_le_variety K),
-    monotone (fun _ => q_ext)⟩
-theorem uv (K : ClassOf S) : 𝕌 (𝕍 K) = 𝕍 K := by
-  funext A
-  exact propext ⟨fun h => (congrFun (qv K) A).mp (u_le_q h),u_ext⟩
-theorem vu (K : ClassOf S) : 𝕍 (𝕌 K) = 𝕍 K := by
-  funext A
-  exact propext ⟨least (stable_hsp K) (fun _ h => Quasi.quasi_le_variety K (u_le_q h)),
-    monotone (fun _ => u_ext)⟩
+def universalClosure (S : Nat → Type u) : PredicateClosure (Alg S) where
+  cl := 𝕌
+  extensive := u_ext
+  monotone := by
+    rintro K J inc A ⟨B,⟨I,F,U,k,rfl⟩,f,e⟩
+    exact ⟨_,⟨I,F,U,fun i => inc _ (k i),rfl⟩,f,e⟩
+  idempotent := u_idem
+
+def quasivarietyClosure (S : Nat → Type u) : PredicateClosure (Alg S) :=
+  ⟨Quasi.ℚ, q_ext, fun h => q_mono h, q_idem⟩
+
+def varietyClosure (S : Nat → Type u) : PredicateClosure (Alg S) :=
+  ⟨𝕍, extensive, fun h => monotone h, idempotent⟩
+
+theorem universal_quasivariety (K : ClassOf S) : 𝕌 (Quasi.ℚ K) = Quasi.ℚ K :=
+  ((universalClosure S).absorb (quasivarietyClosure S)
+    (fun _ _ h => u_le_q h) K).1
+
+theorem quasivariety_universal (K : ClassOf S) : Quasi.ℚ (𝕌 K) = Quasi.ℚ K :=
+  ((universalClosure S).absorb (quasivarietyClosure S)
+    (fun _ _ h => u_le_q h) K).2
+
+theorem quasivariety_variety (K : ClassOf S) : Quasi.ℚ (𝕍 K) = 𝕍 K :=
+  ((quasivarietyClosure S).absorb (varietyClosure S)
+    (fun _ _ h => Quasi.quasi_le_variety _ h) K).1
+
+theorem variety_quasivariety (K : ClassOf S) : 𝕍 (Quasi.ℚ K) = 𝕍 K :=
+  ((quasivarietyClosure S).absorb (varietyClosure S)
+    (fun _ _ h => Quasi.quasi_le_variety _ h) K).2
+
+theorem universal_variety (K : ClassOf S) : 𝕌 (𝕍 K) = 𝕍 K :=
+  ((universalClosure S).absorb (varietyClosure S)
+    (fun _ _ h => Quasi.quasi_le_variety _ (u_le_q h)) K).1
+
+theorem variety_universal (K : ClassOf S) : 𝕍 (𝕌 K) = 𝕍 K :=
+  ((universalClosure S).absorb (varietyClosure S)
+    (fun _ _ h => Quasi.quasi_le_variety _ (u_le_q h)) K).2
+
 end UniversalAlgebra.Birkhoff

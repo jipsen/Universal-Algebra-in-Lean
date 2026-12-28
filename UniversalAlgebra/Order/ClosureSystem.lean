@@ -14,6 +14,16 @@ structure PredicateClosure (X : Type u) where
 
 namespace PredicateClosure
 variable (C : PredicateClosure X)
+/-- Nested closure operators absorb one another in either order. -/
+theorem absorb (D : PredicateClosure X) (h : ∀ a x, C.cl a x → D.cl a x) (a : X → Prop) :
+    C.cl (D.cl a) = D.cl a ∧ D.cl (C.cl a) = D.cl a := by
+  constructor
+  · funext x
+    exact propext ⟨fun p => (congrFun (D.idempotent a) x).mp (h _ x p), C.extensive⟩
+  · funext x
+    exact propext ⟨fun p => (congrFun (D.idempotent a) x).mp (D.monotone (h a) p),
+      D.monotone (fun _ => C.extensive)⟩
+
 structure Closed where
   mem : X → Prop
   stable : ∀ x, C.cl mem x → mem x

@@ -1,1 +1,0 @@
-import UniversalAlgebra.Basic.Closure

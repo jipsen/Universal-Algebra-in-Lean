@@ -1,5 +1,5 @@
 name = "horn_mathlib"
-defaultTargets = ["Bridge", "Categories", "Adapters", "Optional"]
+defaultTargets = ["Bridge", "Categories", "Adapters"]
 
 [[require]]
 name = "UniversalAlgebra"
@@ -19,8 +19,3 @@ name = "Categories"
 [[lean_lib]]
 name = "Adapters"
 globs = ["Adapters.+"]
-
-[[lean_lib]]
-name = "Optional"
-srcDir = "Compat"
-globs = ["Optional.+"]

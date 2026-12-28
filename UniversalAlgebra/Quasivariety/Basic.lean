@@ -97,33 +97,22 @@ theorem localMap {K : ClassOf S} (h : ModelsOf (Laws K) A) (x y : A) (ne : x ≠
   have z : d (e x) = d (e y) := h c law d a
   exact ne ((hde x (by simp)).symm.trans (z.trans (hde y (by simp))))
 
-def cones (X : Type u) : IndexFilter (List X) where
-  mem p := ∃ L, ∀ M, L ⊆ M → p M
-  full := ⟨[],fun _ _ => trivial⟩
-  up := by
-    rintro _ _ ⟨L,h⟩ g
-    exact ⟨L,fun M k => g M (h M k)⟩
-  both := by
-    rintro _ _ ⟨L,h⟩ ⟨N,g⟩
-    exact ⟨L ++ N,fun M k => ⟨h M (fun _ a => k (List.mem_append_left _ a)),
-      g M (fun _ a => k (List.mem_append_right _ a))⟩⟩
-
 theorem separatesUltra {K : ClassOf S} (h : ModelsOf (Laws K) A) : Separates (ℙᵤ K) A := by
   intro x y ne
-  obtain ⟨U,hu⟩ := (cones (Row A)).extend (by rintro ⟨L,a⟩; exact a L (by intro _ k; exact k))
-  obtain ⟨B,b⟩ := Classical.skolem.mp (localMap h x y ne)
-  obtain ⟨r,a⟩ := Classical.skolem.mp (fun L => (b L).2)
+  obtain ⟨U,B,b,r,a,row⟩ := IndexFilter.realizeDiagram K
+    (fun D (f : A → D) => f x ≠ f y) (fun D f (w : Row A) => w.Respects D f)
+    (localMap h x y ne)
   let q := (U.agreement B).mkQ
   let g := fun z : A => fun L => r L z
-  refine ⟨U.product B,⟨_,B,U,fun L => (b L).1,rfl⟩,⟨q.toFun ∘ g,?_⟩,?_⟩
+  refine ⟨U.product B,⟨_,B,U,b,rfl⟩,⟨q.toFun ∘ g,?_⟩,?_⟩
   · intro n op t
     apply Eq.trans _ (q.map_op op (g ∘ t))
     apply (U.agreement B).mkQ_eq_mkQ.mpr
     let w : Row A := ⟨n,op,t⟩
-    exact hu _ ⟨[w],fun L hl => (a L).2 w (hl (by simp))⟩
+    exact row w
   · intro eq
     obtain ⟨L,k⟩ := U.witness ((U.agreement B).mkQ_eq_mkQ.mp eq)
-    exact (a L).1 k
+    exact a L k
 
 theorem generated (K : ClassOf S) : ℚ K = ModelsOf (Laws K) := by
   funext A

@@ -71,12 +71,12 @@ theorem separate (d : Con T A) {a} (n : ¬ d.has a) :
   (basis T A).separate (fun {_I} f {_a} e => support f e) n
 end Con
 
-def RSI (T : Theory L) (A : Obj L) := (⊥ : Con T A).CMI
-def points (T : Theory L) (A : Obj L) := Models T A ∧ RSI T A
+def RelativelySubdirectlyIrreducible (T : Theory L) (A : Obj L) := (⊥ : Con T A).CMI
+def points (T : Theory L) (A : Obj L) := Models T A ∧ RelativelySubdirectlyIrreducible T A
 
-theorem rsi_iff (m : Models T A) : RSI T A ↔
+theorem rsi_iff (m : Models T A) : RelativelySubdirectlyIrreducible T A ↔
     ∃ a, ¬ A.trueAt a ∧ ∀ d : Con T A, ¬ d ≤ ⊥ → d.has a := by
-  rw [RSI,Con.cmi_iff]
+  rw [RelativelySubdirectlyIrreducible,Con.cmi_iff]
   exact ⟨fun ⟨a,h,k⟩ => ⟨a,mt (Con.bottom m _).mpr h,fun d => k d (bot_le _)⟩,
     fun ⟨a,h,k⟩ => ⟨a,mt (Con.bottom m _).mp h,fun d _ => k d⟩⟩
 
@@ -91,7 +91,7 @@ theorem fact_surj {B : Obj.{s,r,v} L} {f : Hom A B} (o : f.Onto) (a : Fact L B) 
     obtain ⟨t,rfl⟩ := liftTuple f.toFun o x
     exact ⟨.rel p t,rfl⟩
 
-theorem factor_rsi (c : Con T A) (m : c.CMI) : RSI T c.quotient := by
+theorem factor_rsi (c : Con T A) (m : c.CMI) : RelativelySubdirectlyIrreducible T c.quotient := by
   obtain ⟨a,n,k⟩ := (Con.cmi_iff c).mp m
   refine (rsi_iff c.model).mpr ⟨a.map c.q.toFun,mt (c.exact_q a).mp n,?_⟩
   intro d nd

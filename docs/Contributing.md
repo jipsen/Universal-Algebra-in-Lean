@@ -7,10 +7,8 @@ and Mathlib dependencies in [MathlibBridge](../MathlibBridge).
 
 Place worked examples in [Examples](../Examples) and regression checks
 in [Tests](../Tests). Lake discovers nested modules in both directories.
-The [compatibility test](../Tests/Compatibility.lean) checks the short module paths under the new namespace.
-The [Compat](../Compat) directory supplies forwarding imports through
-the Legacy Lake library. Keep mathematical declarations in their subject
-files to avoid duplicating them.
+Use canonical paths from the [module map](Overview.md). Update the
+[migration guide](../CHANGELOG.md) when moving public modules.
 
 Run these checks from the project root.
 

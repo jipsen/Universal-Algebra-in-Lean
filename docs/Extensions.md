@@ -80,7 +80,7 @@ The optimized Python enumeration is computational. Lean replay proves modelhood 
 
 ## Mathlib categories
 
-From `MathlibBridge`, run `lake update`, then the cache command in [Horn.md](Horn.md), `lake build` and `lake env lean Audit.lean`. Import `Categories` and open `UniversalAlgebra.Horn.Mathlib`.
+Follow the [Mathlib setup](../README.md#mathlib-integration). Import `Categories` and open `UniversalAlgebra.Horn.Mathlib`.
 
 [Categories](../MathlibBridge/Categories.lean) equips mixed objects with a Mathlib category and a faithful carrier functor. Embeddings are monic and surjections epic. Universal Horn models form a full subcategory. The functors translating structures and maps in both directions give `equivalence`. The semantic translation theorem restricts this to `modelEquivalence` for each theory, including theories with denials. The target bundles Mathlib first-order structures and their homomorphisms, allowing empty carriers.
 

@@ -1,5 +1,5 @@
 import UniversalAlgebra.Finite.Compute
-import UniversalAlgebra.Quasivariety.Basic
+import UniversalAlgebra.Finite.ClauseTest
 
 namespace UniversalAlgebra.Search
 open Quasi Birkhoff
@@ -7,13 +7,6 @@ universe u
 variable {S : Nat → Type u}
 namespace Table
 variable (D : Table S)
-
-def clauseTest (c : Clause S) : Decidable (Holds D.alg c) := by
-  letI := D.eq
-  unfold Holds Sat
-  refine @Enum.all _ (D.el.tuples c.n) _ ?_
-  intro r
-  exact inferInstance
 
 /-- Export one operation in lexicographic tuple order, last argument fastest. -/
 def values {n} (op : S n) : List Nat := by

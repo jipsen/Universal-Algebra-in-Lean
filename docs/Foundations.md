@@ -10,24 +10,22 @@
 | Horn syntax | `Signature`, `Fact`, `PositiveClause` and its semantics | Quasi equations and mixed positive Horn clauses |
 | Computation | `Enum`, `Slot`, `slots`, `ElabSupport` | Finite tables, diagrams and declaration elaborators |
 
-## Migration
+## Shared proof techniques
 
-* Replace `Birkhoff.H`, `Sub`, `P`, `HSP` by `ℍ`, `𝕊`, `ℙ`, `𝕍`.
-  The theorem `Birkhoff.hsp` keeps its name. Use `𝕍` instead of
-  `variety_generated`, and `h_models`, `s_models`, `p_models` instead
-  of the uppercase versions.
-* `Term.var` and `Term.app` still elaborate; induction uses `TermOn`'s
-  recursor. Proofs unfolding evaluation may need `TermOn.eval`.
-* Fully invariant congruences no longer need the conversions `FCon.inv`
-  and `InvCon.term`. Use the shared `toCongruence` projection. The
-  substitution-invariance theorem `FCon.invariant` remains available.
-* Both quasi and Horn positive clauses have `premises` (formerly
-  `Quasi.Clause.assumptions`); use `PositiveClause.mk` with named type
-  information where inference needs it. Existing `quasi_id` and class
-  declaration commands continue to work.
-* The generic polarity is in `UniversalAlgebra.Order.Polarity` and the complete order
-  in `UniversalAlgebra.Order.CompleteOrder`. The short imports `UniversalAlgebra.Polarity` and
-  `UniversalAlgebra.CompleteOrder` also bring them into scope. Horn finite slots now live in `UniversalAlgebra.Search`.
+- [Closure operators](../UniversalAlgebra/Order/ClosureSystem.lean) satisfy
+  `PredicateClosure.absorb`. If C ≤ D pointwise, then C(D(K)) = D(C(K)) = D(K).
+  The [class hierarchy](../UniversalAlgebra/Universal/Hierarchy.lean) applies
+  this to 𝕌 ≤ ℚ ≤ 𝕍.
+- [Finite diagrams](../UniversalAlgebra/ModelTheory/Ultraproduct.lean) use
+  `IndexFilter.realizeDiagram` to choose witnesses that satisfy each row on
+  an ultrafilter-large set. [diagramHom](../UniversalAlgebra/Horn/Diagram.lean)
+  assembles the homomorphism. One negative fact suffices for separation.
+  The [universal representation](../UniversalAlgebra/Universal/Representation.lean)
+  handles all negative facts simultaneously to obtain an embedding.
+- [coordinate_ultra](../UniversalAlgebra/Malcev/JonssonLemma.lean) needs
+  primeness only for pairs of coordinate kernels. Both the ordinary and
+  [relative](../UniversalAlgebra/Relative/RelativeJonsson.lean) Jónsson
+  lemmas establish that hypothesis in their own congruence lattices.
 
 ## Equality-only and mixed Horn theories
 

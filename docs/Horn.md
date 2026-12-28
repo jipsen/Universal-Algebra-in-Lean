@@ -85,18 +85,7 @@ The second formula is `ResiduatedPomonoid.nucleus`. The library gives the closur
 
 ## Mathlib
 
-[Bridge](../MathlibBridge/Bridge.lean) is an optional package pinned to Mathlib v4.37.1. The core needs only Lean. From the project root run
-
-```sh
-lake build
-lake env lean Tests/Audit.lean
-cd MathlibBridge
-lake update
-lake exe cache get
-lake build
-lake env lean Audit.lean
-```
-
+Follow the [Mathlib setup](../README.md#mathlib-integration).
 Import `Bridge` and open `UniversalAlgebra.Horn.Mathlib`. The conversions retain the original carrier.
 
 | Mathlib | Conversion functions | Maps |

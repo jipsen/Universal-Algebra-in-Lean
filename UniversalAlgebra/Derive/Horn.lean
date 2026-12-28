@@ -1,93 +1,9 @@
 import UniversalAlgebra.Universal.Representation
-import UniversalAlgebra.Derive.Reflect
-import UniversalAlgebra.Derive.ElabSupport
+import UniversalAlgebra.Derive.Clauses
 
-namespace UniversalAlgebra.Horn
-theorem allCons {X : Type} {P : X → Prop} {x : X} {l : List X}
-    (h : P x) (t : ∀ a ∈ l, P a) : ∀ a ∈ x::l, P a := by
-  intro a k
-  rcases List.mem_cons.mp k with rfl|k
-  · exact h
-  · exact t a k
-
-theorem forallNil {X : Type} (p : X → Prop) : (∀ x ∈ ([] : List X), p x) ↔ True := by simp
-theorem existsCons {X : Type} (P : X → Prop) (x : X) (l : List X) :
-    (∃ a ∈ x::l, P a) ↔ P x ∨ ∃ a ∈ l, P a := by simp
-theorem existsNil {X : Type} (P : X → Prop) : (∃ a ∈ ([] : List X), P a) ↔ False := by simp
-
-namespace Generate
+namespace UniversalAlgebra.Horn.Generate
 open Lean Meta Elab Command Parser.Term Reflect ElabSupport
 
-inductive Atomic where
-  | eq (x y : Tree)
-  | rel (field : Name) (args : Array Tree)
-  deriving Inhabited
-structure Rule where
-  op : Op
-  premises : Array Atomic
-  goals : Array Atomic
-  deriving Inhabited
-
-private def atom (fs rs : Array (Op × Expr)) (xs : Array Expr) (proj : Name)
-    (A t : Expr) : MetaM Atomic := do
-  if let some (α,x,y) := t.eq? then
-    unless α == A do throwError "expected equality on the carrier in {proj}"
-    return .eq (← reify fs xs proj x) (← reify fs xs proj y)
-  let t := t.consumeMData
-  for (r,g) in rs do
-    if r.arity ≤ t.getAppNumArgs && (← isDefEq (t.stripArgsN r.arity) g) then
-      return .rel r.field (← (t.getAppArgsN r.arity).mapM (reify fs xs proj))
-  throwError "expected an equation or relation application in {proj}, got {t}"
-
-def readClass (cls : Name) (multi : Bool) : MetaM (Array Op × Array Op × Array Rule) := do
-  let env ← getEnv
-  unless isClass env cls && isStructure env cls do throwError "expected a class"
-  let d ← getConstInfoInduct cls
-  unless d.numParams == 1 && d.numIndices == 0 && d.levelParams.length == 1 do
-    throwError "expected one universe-polymorphic carrier"
-  forallTelescope d.type fun params _ => do
-    let A := params[0]!
-    withLocalDeclD `self (mkApp (mkConst cls (d.levelParams.map Level.param)) A) fun self => do
-      let mut fs : Array (Op × Expr) := #[]
-      let mut rs : Array (Op × Expr) := #[]
-      let mut laws : Array Rule := #[]
-      for field in getStructureFieldsFlattened env cls false do
-        let fn ← mkProjection self field
-        let path ← projections A self fn
-        let some proj := path.back? | throwError "missing projection"
-        let (op,kind) ← forallTelescope (← inferType fn) fun args t => do
-          let mut xs := #[]
-          let mut ps := #[]
-          for x in args do
-            let ty ← inferType x
-            if ty == A then
-              unless ps.isEmpty do throwError "quantify variables before premises"
-              xs := xs.push x
-            else
-              ps := ps.push (← atom fs rs xs proj A ty)
-          let op := Op.mk field xs.size proj path.pop
-          if t == A || t.isProp then
-            unless ps.isEmpty do throwError "conditional operations are unsupported"
-            return (op,Sum.inl t.isProp)
-          let mut goal := #[]
-          if !t.isConstOf ``False then
-            let mut rest := t.consumeMData
-            while multi && rest.isAppOfArity ``Or 2 do
-              goal := goal.push (← atom fs rs xs proj A rest.appFn!.appArg!)
-              rest := rest.appArg!.consumeMData
-            goal := goal.push (← atom fs rs xs proj A rest)
-          return (op,Sum.inr (Rule.mk op ps goal))
-        match kind with
-        | .inl true => rs := rs.push (op,fn)
-        | .inl false => fs := fs.push (op,fn)
-        | .inr l => laws := laws.push l
-      return (fs.map Prod.fst,rs.map Prod.fst,laws)
-
-partial def expr (cls : Name) : Tree → CommandElabM Lean.Term
-  | .var i => `(UniversalAlgebra.Term.var $(numeral i))
-  | .app f args => do
-    let v ← tuple (← args.mapM (expr cls))
-    `(UniversalAlgebra.Term.app $(mkCIdent (cls ++ `Func ++ f)) $v)
 private def encode (cls : Name) : Atomic → CommandElabM Lean.Term
   | .eq x y => do
     let l ← expr cls x
@@ -97,47 +13,8 @@ private def encode (cls : Name) : Atomic → CommandElabM Lean.Term
     let v ← tuple (← args.mapM (expr cls))
     `(Fact.rel $(mkCIdent (cls ++ `Rel ++ p)) $v)
 
-def family (id : Name) (ops : Array Op) : CommandElabM Unit := do
-  let ty := mkIdent id
-  let ctors ← ops.mapM fun op =>
-    `(Parser.Command.ctor| | $(mkIdent op.field):ident : $ty $(numeral op.arity))
-  elabCommand (← `(inductive $ty:ident : Nat → Type where $ctors:ctor*))
-
-private def project (op : Op) (args : Array Lean.Term) : CommandElabM Lean.Term := do
-  let mut obj ← `(c)
-  for f in op.path do obj ← `(@$(mkCIdent f) A $obj)
-  let vs ← (Array.range op.arity).mapM fun i => `(xs $(numeral i))
-  `(@$(mkCIdent op.proj) A $obj $vs* $args*)
-
-def reader (id : Name) (ops : Array Op) (ty : Lean.Term) : CommandElabM Lean.Term := do
-  if ops.isEmpty then return ← `(fun {_} f => nomatch f)
-  let cs ← ops.mapM fun op => do
-    let rhs ← project op #[]
-    `(fun xs => $rhs)
-  `(fun {n} f => @$(mkCIdent (id ++ `casesOn)) (fun k _ => (Fin k → A) → $ty) n f $cs*)
-
-def proof (rs : Array Rule) (multi := false) : CommandElabM Lean.Term := do
-  let mut p ← `(fun _ h => nomatch h)
-  for r in rs.reverse do
-    let args ← (Array.range r.premises.size).mapM fun i => do
-      let mut h ← `(List.Mem.head _)
-      for _ in [:i] do h ← `(List.Mem.tail _ $h)
-      `(hyps _ $h)
-    let rhs ← project r.op args
-    if multi then
-      p ← `(allCons (fun xs hyps => by
-        simp only [existsCons,existsNil,or_false]
-        exact $rhs) $p)
-    else
-      p ← `(allCons (fun xs hyps => $rhs) $p)
-  return p
-
 private def back (cls : Name) (fs rs : Array Op) (laws : Array Rule) (multi := false) : CommandElabM Unit := do
-  let mut fields := #[]
-  for op in fs do
-    let sym := mkCIdent (cls ++ `Func ++ op.field)
-    let t ← abstractArgs op.arity fun x => `(M.act $sym $x)
-    fields := fields.push (← `(structInstField| $(mkIdent op.field):ident := $t))
+  let mut fields ← operationFields (cls ++ `Func) fs (← `(M.act))
   for op in rs do
     let sym := mkCIdent (cls ++ `Rel ++ op.field)
     let t ← abstractArgs op.arity fun x => `(M.rel $sym $x)
@@ -231,22 +108,9 @@ private def generate (id : Ident) (multi := false) : CommandElabM Unit := do
 
 elab "derive_universal " id:ident : command => generate id true
 elab "universal " decl:command : command => do
-  unless decl.raw.isOfKind ``Parser.Command.declaration &&
-      decl.raw[1].isOfKind ``Parser.Command.structure &&
-      decl.raw[1][0].isOfKind ``Parser.Command.classTk do
-    throwError "expected a class declaration"
-  let id : Ident := ⟨decl.raw[1][1][0]⟩
-  elabCommand decl
-  generate id true
+  generate (← declareClass decl) true
 
 elab "derive_horn " id:ident : command => generate id
 elab "horn " decl:command : command => do
-  unless decl.raw.isOfKind ``Parser.Command.declaration &&
-      decl.raw[1].isOfKind ``Parser.Command.structure &&
-      decl.raw[1][0].isOfKind ``Parser.Command.classTk do
-    throwError "expected a class declaration"
-  let id : Ident := ⟨decl.raw[1][1][0]⟩
-  elabCommand decl
-  generate id
-end Generate
-end UniversalAlgebra.Horn
+  generate (← declareClass decl)
+end UniversalAlgebra.Horn.Generate
