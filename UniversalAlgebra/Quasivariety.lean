@@ -1,3 +1,4 @@
 import UniversalAlgebra.Quasivariety.Basic
 import UniversalAlgebra.Quasivariety.QuasiCompact
 import UniversalAlgebra.Quasivariety.QuasiTheory
+import UniversalAlgebra.Derive.Quasivariety

@@ -18,7 +18,7 @@ the [finite computation guide](docs/Finite.md) for executable searches.
 | If your axioms say… | Use | Example |
 |---|---|---|
 | Two terms are equal | `equational class` | A band satisfies associativity and $x^2=x$. |
-| Equations imply an equation | `quasi_class` over a signature | Left cancellation says $xy=xz$ implies $y=z$. |
+| Equations imply an equation | [`quasiequational class`](docs/Quasivarieties.md) | Left cancellation says $xy=xz$ implies $y=z$. |
 | Atomic premises imply an atom or a contradiction | `horn class` | A directed graph has no loops if $E(x,x)$ implies false. |
 | Atomic premises imply a disjunction of atoms, possibly empty | `universal class` | A linear order satisfies $x≤y$ or $y≤x$. |
 
