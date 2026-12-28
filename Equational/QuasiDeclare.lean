@@ -12,7 +12,7 @@ def listTest {S : Nat → Type u} (L : List (Clause S)) (D : Table S) :
 syntax "quasi_id " num " assuming " term " conclude " term : term
 macro_rules
   | `(quasi_id $n:num assuming $p:term conclude $g:term) =>
-      `(Clause.mk $n $p $g)
+      `(PositiveClause.mk $n $p $g)
 
 syntax "quasi_class " ident " over " term " with_laws " term : command
 open Lean in

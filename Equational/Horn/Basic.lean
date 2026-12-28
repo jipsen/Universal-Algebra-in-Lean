@@ -1,13 +1,8 @@
 import Equational.Quasi
+import Equational.Signature
 
 namespace Equational.Horn
 universe s r u v w
-structure Signature where
-  Func : Nat → Type s
-  Rel : Nat → Type r
-
-def algebraic (S : Nat → Type s) : Signature.{s,0} := ⟨S,fun _ => Empty⟩
-
 structure Obj (L : Signature.{s,r}) where
   alg : Algebra.{s,u} (Free.noLaws L.Func)
   rel : ∀ {n}, L.Rel n → (Fin n → alg.carrier) → Prop
@@ -22,34 +17,20 @@ abbrev Obj.eval (A : Obj L) {m} := @Equational.eval L.Func m A A.ops
 def ofAlgebra {S : Nat → Type s} (D : Algebra.{s,u} (Free.noLaws S)) :
     Obj (algebraic S) := ⟨D,fun {_} p => nomatch p⟩
 
-inductive Fact (L : Signature.{s,r}) (X : Type u) where
-  | eq (x y : X)
-  | rel {k} (p : L.Rel k) (args : Fin k → X)
-
-def Fact.map (f : X → Y) : Fact L X → Fact L Y
-  | .eq x y => .eq (f x) (f y)
-  | .rel p t => .rel p (f ∘ t)
-
-@[simp] theorem Fact.map_map (f : X → Y) (g : Y → Z) (a : Fact L X) :
-    (a.map f).map g = a.map (g ∘ f) := by cases a <;> rfl
-@[simp] theorem Fact.map_id (a : Fact L X) : a.map id = a := by cases a <;> rfl
-
-abbrev Atom (L : Signature) (n : Nat) := Fact L (Term L.Func n)
 def Obj.trueAt (A : Obj L) : Fact L A → Prop
   | .eq x y => x = y
   | .rel p t => A.rel p t
 
 abbrev Sat (A : Obj L) (ρ : Fin n → A) (a : Atom L n) := A.trueAt (a.map (A.eval ρ))
 
-structure Clause (L : Signature) where
-  n : Nat
-  premises : List (Atom L n)
-  goal : Atom L n
+abbrev Clause (L : Signature) := PositiveClause (Atom L)
 
 abbrev Theory (L : Signature) := Clause L → Prop
 def Holds (A : Obj L) (c : Clause L) :=
-  ∀ ρ : Fin c.n → A, (∀ a ∈ c.premises, Sat A ρ a) → Sat A ρ c.goal
-def Models (T : Theory L) (A : Obj L) := ∀ c, T c → Holds A c
+  c.Holds A (fun {_} => Sat A)
+def satisfaction (L : Signature.{s,r}) : Polarity (Obj.{s,r,u} L) (Clause L) :=
+  ⟨Holds⟩
+abbrev Models (T : Theory L) (A : Obj L) := (satisfaction L).lower T A
 
 structure Hom (A : Obj.{s,r,u} L) (B : Obj.{s,r,v} L) extends Algebra.Hom A.alg B.alg where
   preserve : ∀ {k} (p : L.Rel k) (t : Fin k → A), A.rel p t → B.rel p (toFun ∘ t)

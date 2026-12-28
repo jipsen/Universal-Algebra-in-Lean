@@ -7,48 +7,21 @@ universe u
 variable {S : Nat → Type u} {T : Clause S → Prop} {A : Alg S}
 namespace Rel
 
-def CMI (a : Rel T A) := ∀ P : Rel T A → Prop, infimum P = a → P a
+abbrev CMI (a : Rel T A) := CompleteOrder.CMI a
 
 theorem cmi_iff (a : Rel T A) : a.CMI ↔
     ∃ x y, ¬ a.con.r x y ∧ ∀ d : Rel T A, a ≤ d → ¬ d ≤ a → d.con.r x y := by
-  constructor
-  · intro h
-    let P := fun d : Rel T A => a ≤ d ∧ ¬ d ≤ a
-    have k : ¬ infimum P ≤ a := fun e =>
-      (h P (antisymm e (greatest fun _ g => g.1))).2 (refl _)
-    apply Classical.byContradiction
-    intro bad
-    apply k
-    intro x y e
-    exact Classical.byContradiction fun ne => bad ⟨x,y,ne,fun d g l => lower
-      (p := P) (a := d) ⟨g,l⟩ e⟩
-  · rintro ⟨x,y,ne,h⟩ P rfl
-    apply Classical.byContradiction
-    intro bad
-    apply ne
-    apply (Congruence.inf_iff (fun i : Subtype P => i.val.con)).mpr
-    intro i
-    exact h i.val (lower i.property) (fun k => bad ((antisymm k (lower i.property)) ▸ i.property))
+  change CompleteOrder.CMI a ↔ _
+  rw [(basis T A).cmi_iff]
+  exact ⟨fun ⟨⟨x,y⟩,h,k⟩ => ⟨x,y,h,k⟩,fun ⟨x,y,h,k⟩ => ⟨(x,y),h,k⟩⟩
 
 theorem separate (a : Rel T A) {x y} (h : ¬ a.con.r x y) :
-    ∃ d : Rel T A, a ≤ d ∧ d.CMI ∧ ¬ d.con.r x y := by
-  let B := basis T A
-  have e (d : Rel T A) : B.gen [(x,y)] ≤ d ↔ d.con.r x y := by
-    rw [B.test]
-    simp [B,basis]
-  obtain ⟨d,g,n,k⟩ := maximal_avoiding (B.compact_gen supports [(x,y)]) (b := a)
-    (fun t => h ((e _).mp t))
-  have ne := mt (e d).mpr n
-  exact ⟨d,g,(cmi_iff d).mpr ⟨x,y,ne,fun b l r => (e _).mp (k b l r)⟩,ne⟩
+    ∃ d : Rel T A, a ≤ d ∧ d.CMI ∧ ¬ d.con.r x y :=
+  (basis T A).separate supports (p := (x,y)) h
 
 theorem meet_cmi (a : Rel T A) :
-    infimum (fun d : Rel T A => a ≤ d ∧ d.CMI) = a := by
-  apply antisymm _ (greatest fun _ h => h.1)
-  intro x y e
-  apply Classical.byContradiction
-  intro n
-  obtain ⟨d,g,k,b⟩ := a.separate n
-  exact b (lower (p := fun d : Rel T A => a ≤ d ∧ d.CMI) (a := d) ⟨g,k⟩ e)
+    infimum (fun d : Rel T A => a ≤ d ∧ d.CMI) = a :=
+  (basis T A).meet_cmi supports a
 end Rel
 
 def RSI (T : Clause S → Prop) (A : Alg S) := (⊥ : Rel T A).CMI

@@ -29,14 +29,14 @@ theorem support (f : I → Clause S → Prop) {A : Alg S} {R : A → A → Prop}
     exact ⟨(List.ofFn L).flatMap id,fun U a b => .op op fun i =>
       k i U a fun _ t => b _ (List.mem_flatMap.mpr ⟨_,List.mem_ofFn.mpr ⟨i,rfl⟩,t⟩)⟩
   | rule c k r _ ih =>
-    obtain ⟨L,l⟩ := Classical.skolem.mp (fun i : {e // e ∈ c.assumptions} => ih i.val i.property)
+    obtain ⟨L,l⟩ := Classical.skolem.mp (fun i : {e // e ∈ c.premises} => ih i.val i.property)
     have z : ∃ M : List I, ∀ U : Clause S → Prop, (∀ c, T c → U c) →
         (∀ i ∈ M, ∀ c, f i c → U c) → U c := by
       rcases k with t|⟨i,t⟩
       · exact ⟨[],fun _ a _ => a _ t⟩
       · exact ⟨[i],fun _ _ b => b i (by simp) _ t⟩
     obtain ⟨M,m⟩ := z
-    refine ⟨M ++ c.assumptions.attach.flatMap L,fun U a b =>
+    refine ⟨M ++ c.premises.attach.flatMap L,fun U a b =>
       .rule c (m U a fun _ t => b _ (List.mem_append_left _ t)) r fun e he => ?_⟩
     exact l ⟨e,he⟩ U a fun _ t => b _ (List.mem_append_right _
       (List.mem_flatMap.mpr ⟨⟨e,he⟩,List.mem_attach _ _,t⟩))

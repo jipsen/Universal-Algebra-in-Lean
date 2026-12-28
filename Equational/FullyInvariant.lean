@@ -1,4 +1,4 @@
-import Equational.Variety
+import Equational.InvariantCongruence
 
 /-! Fully invariant congruences of the absolutely free term algebra on ℕ.
 The inverse theory tests every tuple, including the unique empty tuple. -/
@@ -7,8 +7,7 @@ universe u v
 abbrev omegaTerms (S : Nat → Type u) :=
   Free.raw (inferInstance : Ops S (TermOn S Nat))
 
-structure FCon (S : Nat → Type u) extends Congruence (omegaTerms S) where
-  invariant : ∀ (σ : Nat → TermOn S Nat) {p q}, r p q → r (p.subst σ) (q.subst σ)
+abbrev FCon (S : Nat → Type u) := InvCon (omegaTerms S)
 
 open CompleteOrder
 variable {S : Nat → Type u} {ι : Type v}
@@ -28,35 +27,16 @@ theorem endomorphism_iff (θ : Congruence (omegaTerms S)) :
   · intro h σ p q e
     exact h ⟨TermOn.eval σ,TermOn.eval_preserves σ⟩ e
 
-instance : LE (FCon S) := ⟨fun θ φ => ∀ ⦃p q⦄, θ.r p q → φ.r p q⟩
-theorem ext {θ φ : FCon S} (h : ∀ p q, θ.r p q ↔ φ.r p q) : θ = φ := by
-  cases θ with | mk a ha =>
-  cases φ with | mk b hb =>
-  have e : a = b := Congruence.ext h
-  subst b
-  rfl
+/-- Substitution invariance is just endomorphism invariance on the term algebra. -/
+theorem invariant (θ : FCon S) (σ : Nat → TermOn S Nat) {p q}
+    (h : θ.r p q) : θ.r (p.subst σ) (q.subst σ) :=
+  (endomorphism_iff θ.toCongruence).mpr θ.stable σ h
 
-def intersection (P : FCon S → Prop) : FCon S where
-  r p q := ∀ θ, P θ → θ.r p q
-  iseqv := ⟨fun p θ _ => θ.iseqv.refl p,fun e θ h => θ.iseqv.symm (e θ h),
-    fun e d θ h => θ.iseqv.trans (e θ h) (d θ h)⟩
-  compatible f x y e θ h := θ.compatible f x y (fun i => e i θ h)
-  invariant σ _ _ e θ h := θ.invariant σ (e θ h)
-
-instance : CompleteOrder (FCon S) where
-  refl _ _ _ h := h
-  trans h k _ _ x := k (h x)
-  antisymm h k := ext fun _ _ => ⟨fun e => h e,fun e => k e⟩
-  infimum := intersection
-  lower h _ _ k := k _ h
-  greatest h _ _ e θ ht := h θ ht e
-
-def generate (R : TermOn S Nat → TermOn S Nat → Prop) : FCon S :=
-  intersection (fun θ => ∀ ⦃p q⦄, R p q → θ.r p q)
+abbrev generate (R : TermOn S Nat → TermOn S Nat → Prop) : FCon S :=
+  InvCon.generated (omegaTerms S) R
 
 theorem generate_le {R : TermOn S Nat → TermOn S Nat → Prop} {θ : FCon S} :
-    generate R ≤ θ ↔ ∀ ⦃p q⦄, R p q → θ.r p q :=
-  ⟨fun h _ _ e => h (fun _ k => k e),fun h _ _ e => e θ h⟩
+    generate R ≤ θ ↔ ∀ ⦃p q⦄, R p q → θ.r p q := InvCon.generated_le
 
 theorem sup_eq (f : ι → FCon S) :
     iSup f = generate (fun p q => ∃ i, (f i).r p q) := by
@@ -106,7 +86,7 @@ theorem recover (θ : FCon S) {p q : TermOn S Nat} (h : θ.r p q) :
       induction t with
       | var => rfl
       | app f ts ih => exact congrArg (TermOn.app f) (funext ih)
-    have k := θ.invariant τ h
+    have k := FCon.invariant θ τ h
     rwa [ev,ev] at k
   have k := Derives.axiom_ law (TermOn.var ∘ d)
   rwa [hp,hq] at k
@@ -114,10 +94,11 @@ end FCon
 
 def EqTheory.fcon (T : EqTheory S) : FCon S where
   toCongruence := Free.congruence T.laws Nat
-  invariant σ _ _ e := Derives.subst e σ
+  stable := (FCon.endomorphism_iff (Free.congruence T.laws Nat)).mp
+    (fun σ _ _ e => Derives.subst e σ)
 
 @[simp] theorem FCon.roundtrip (θ : FCon S) : θ.theory.fcon = θ :=
-  FCon.ext fun _ _ => ⟨θ.respects, θ.recover⟩
+  InvCon.ext fun _ _ => ⟨θ.respects, θ.recover⟩
 
 @[simp] theorem EqTheory.fcon_roundtrip (T : EqTheory S) : T.fcon.theory = T := by
   apply antisymm

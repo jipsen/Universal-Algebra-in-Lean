@@ -27,7 +27,7 @@ theorem rsi_union (cd : RCD T) (k : ∀ B, K B → ModelsOf T B)
   obtain ⟨a,D,⟨_,⟨I,F,U,t,rfl⟩,j,i⟩,f,o⟩ :=
     relative_jonsson cd (fun B b => b.elim (k B) (l B)) h r
   have side (M : ClassOf S) (g : U.mem (fun z => M (F z))) : 𝕍ᵣ T M A :=
-    relative_birkhoff.mpr ⟨a,H_models ⟨D,Sub_models ⟨_,large_id U g,j,i⟩,f,o⟩⟩
+    relative_birkhoff.mpr ⟨a,h_models ⟨D,s_models ⟨_,large_id U g,j,i⟩,f,o⟩⟩
   rcases U.decideSet (fun z => K (F z)) with p|p
   · exact .inl (side K p)
   · exact .inr (side L (U.up p fun z n => (t z).resolve_left n))

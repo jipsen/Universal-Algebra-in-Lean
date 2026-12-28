@@ -14,7 +14,7 @@ theorem free_ne : first (omega freeT) ≠ second (omega freeT) := by
     rintro _ rfl ρ
     unfold l r
     letI := (omega freeT).model.ops
-    rw [eval,eval]
+    simp only [eval,TermOn.eval]
     have t : (fun j : Fin 0 => @eval Sig 0 _ (omega freeT).model.ops ρ (Fin.elim0 j)) =
         (Fin.elim0 : Fin 0 → omega freeT) := funext fun j => nomatch j
     rw [t]
@@ -30,7 +30,7 @@ theorem passive_rule : ¬ Active freeT law := by
   unfold Sat at t
   dsimp only at t
   letI := (omega freeT).model.ops
-  rw [eval,eval] at t
+  simp only [eval,TermOn.eval] at t
   have e : (fun j : Fin 0 => @eval Sig law.n _ (omega freeT).model.ops ρ (Fin.elim0 j)) =
       (Fin.elim0 : Fin 0 → omega freeT) := funext fun j => nomatch j
   rw [e] at t
@@ -69,7 +69,7 @@ theorem distinct_in_core {A : Alg Sig} (n : first A ≠ second A) :
     have t := g (.app .c Fin.elim0,.app .d Fin.elim0) (List.mem_singleton.mpr rfl)
     unfold Sat at t
     dsimp only at t
-    rw [eval,eval] at t
+    simp only [eval,TermOn.eval] at t
     have e : (fun j : Fin 0 => @eval Sig law.n _ A.model.ops ρ (Fin.elim0 j)) =
         (Fin.elim0 : Fin 0 → A) := funext fun j => nomatch j
     rw [e] at t

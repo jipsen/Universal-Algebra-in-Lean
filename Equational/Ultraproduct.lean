@@ -95,6 +95,17 @@ theorem allFin {n} (p : Fin n → I → Prop) (h : ∀ j, U.mem (p j)) :
     | zero => exact e.1
     | succ j => exact e.2 j
 
+theorem allList {X : Type v} (l : List X) (p : X → I → Prop)
+    (h : ∀ x ∈ l, U.mem (p x)) : U.mem (fun i => ∀ x ∈ l, p x i) := by
+  induction l with
+  | nil => exact U.up U.full fun _ _ _ g => by simp at g
+  | cons x l ih =>
+    apply U.up (U.both (h x (by simp)) (ih (fun y t => h y (by simp [t]))))
+    intro i g y t
+    rcases List.mem_cons.mp t with rfl|k
+    · exact g.1
+    · exact g.2 y k
+
 theorem finiteCover {X : Type v} (L : List X) (p : X → I → Prop) {q}
     (hq : U.mem q) (h : ∀ i, q i → ∃ x ∈ L, p x i) : ∃ x ∈ L, U.mem (p x) := by
   induction L generalizing q with

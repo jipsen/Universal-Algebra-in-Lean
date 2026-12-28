@@ -9,7 +9,7 @@ abbrev valAt (A : Alg S) {n} (ρ : Fin n → A) := @eval S n A A.model.ops ρ
 
 def Fires (T : Clause S → Prop) (A : Alg S) (r : A → A → Prop) :=
   ∀ c, T c → ∀ ρ : Fin c.n → A,
-    (∀ e ∈ c.assumptions, r (valAt A ρ e.1) (valAt A ρ e.2)) →
+    (∀ e ∈ c.premises, r (valAt A ρ e.1) (valAt A ρ e.2)) →
     r (valAt A ρ c.goal.1) (valAt A ρ c.goal.2)
 
 abbrev factor (A : Alg S) (d : Congruence A.model) : Alg S := ⟨_,d.quotientModel⟩
@@ -78,7 +78,7 @@ inductive Proof (T : Clause S → Prop) (A : Alg S) (R : A → A → Prop) : A �
   | op {n} (f : S n) {x y : Fin n → A} : (∀ j, Proof T A R (x j) (y j)) →
       Proof T A R (@Ops.act S A A.model.ops n f x) (@Ops.act S A A.model.ops n f y)
   | rule (c) : T c → ∀ ρ : Fin c.n → A,
-      (∀ e ∈ c.assumptions, Proof T A R (valAt A ρ e.1) (valAt A ρ e.2)) →
+      (∀ e ∈ c.premises, Proof T A R (valAt A ρ e.1) (valAt A ρ e.2)) →
       Proof T A R (valAt A ρ c.goal.1) (valAt A ρ c.goal.2)
 
 namespace Rel
@@ -99,15 +99,16 @@ theorem gen_le {R : A → A → Prop} {a : Rel T A} :
   | rule c k r _ ih => exact a.rule c k r ih
 
 def basis (T : Clause S → Prop) (A : Alg S) : PairBasis (Rel T A) A where
-  rel a := a.con.r
+  has a p := a.con.r p.1 p.2
   gen L := gen T A (fun x y => (x,y) ∈ L)
-  order h _ _ e := h _ _ e
+  order h x y e := h (x,y) e
   test := by
     intro L c
     exact gen_le.trans ⟨fun h p hp => h _ _ hp,fun h x y e => h (x,y) e⟩
 
-theorem supports : PairBasis.Supports.{u,v} (basis T A) := by
-  intro I f x y h
+theorem supports : FactBasis.Supports.{u,v} (basis T A) := by
+  intro I f p h
+  rcases p with ⟨x,y⟩
   let R := fun x y : A => ∃ i, (f i).con.r x y
   have g : iSup f ≤ gen T A R := iSup_le fun i _ _ e => Proof.given ⟨i,e⟩
   have e : Proof T A R x y := g h
@@ -131,8 +132,8 @@ theorem supports : PairBasis.Supports.{u,v} (basis T A) := by
     exact ⟨(List.ofFn L).flatMap id,fun d a => d.con.compatible op _ _ fun i =>
       k i d fun _ t => a _ (List.mem_flatMap.mpr ⟨_,List.mem_ofFn.mpr ⟨i,rfl⟩,t⟩)⟩
   | rule c k r _ ih =>
-    obtain ⟨L,l⟩ := Classical.skolem.mp (fun i : {e // e ∈ c.assumptions} => ih i.val i.property)
-    exact ⟨c.assumptions.attach.flatMap L,fun d a => d.rule c k r fun e he =>
+    obtain ⟨L,l⟩ := Classical.skolem.mp (fun i : {e // e ∈ c.premises} => ih i.val i.property)
+    exact ⟨c.premises.attach.flatMap L,fun d a => d.rule c k r fun e he =>
       l ⟨e,he⟩ d fun _ t => a _ (List.mem_flatMap.mpr ⟨⟨e,he⟩,List.mem_attach _ _,t⟩)⟩
 
 theorem algebraic : Algebraic.{u,u} (Rel T A) := (basis T A).algebraic supports

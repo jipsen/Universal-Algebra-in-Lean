@@ -31,10 +31,10 @@ def Unifies (T : Clause S → Prop) {n} (σ : Fin n → TermOn S Nat) (e : Eqn S
 
 def Admissible (T : Clause S → Prop) (c : Clause S) :=
   ∀ σ : Fin c.n → TermOn S Nat,
-    (∀ e ∈ c.assumptions, Unifies T σ e) → Unifies T σ c.goal
+    (∀ e ∈ c.premises, Unifies T σ e) → Unifies T σ c.goal
 
 def Active (T : Clause S → Prop) (c : Clause S) :=
-  ∃ σ : Fin c.n → TermOn S Nat, ∀ e ∈ c.assumptions, Unifies T σ e
+  ∃ σ : Fin c.n → TermOn S Nat, ∀ e ∈ c.premises, Unifies T σ e
 
 abbrev reprMap (T : Clause S → Prop) : Algebra.Hom
     (⟨TermOn S Nat,Free.raw TermOn.ops⟩ : Alg S) (omega T) :=
@@ -58,7 +58,7 @@ theorem admissible_iff : Admissible T c ↔ Holds (omega T) c := by
     exact (unifies_iff _ _).mpr (h _ fun e t => (unifies_iff _ _).mp (k e t))
 
 theorem active_iff : Active T c ↔
-    ∃ ρ : Fin c.n → omega T, ∀ e ∈ c.assumptions, Sat (omega T) ρ e := by
+    ∃ ρ : Fin c.n → omega T, ∀ e ∈ c.premises, Sat (omega T) ρ e := by
   constructor
   · rintro ⟨σ,k⟩
     exact ⟨_,fun e t => (unifies_iff σ e).mp (k e t)⟩

@@ -123,7 +123,7 @@ def FCon.diagonal (S : Nat → Type u) : FCon S where
   r := Eq
   iseqv := ⟨fun _ => rfl,Eq.symm,Eq.trans⟩
   compatible f _ _ h := congrArg (TermOn.app f) (funext h)
-  invariant σ _ _ h := congrArg (TermOn.subst σ) h
+  stable f _ _ h := congrArg f.toFun h
 
 theorem FCon.bot_iff (p q : TermOn S Nat) : (⊥ : FCon S).r p q ↔ p = q :=
   ⟨fun h => bot_le (diagonal S) h,fun h => h ▸ (bot : FCon S).iseqv.refl p⟩
@@ -133,7 +133,7 @@ theorem FCon.top_rel (p q : TermOn S Nat) : (⊤ : FCon S).r p q := by
     r := fun _ _ => True
     iseqv := ⟨fun _ => trivial,fun _ => trivial,fun _ _ => trivial⟩
     compatible := fun {_} _ _ _ _ => trivial
-    invariant := fun _ {_ _} _ => trivial }
+    stable := fun _ {_ _} _ => trivial }
   exact le_top total (show total.r p q from trivial)
 
 theorem Variety.top_fcon : (⊤ : Variety S).fcon = ⊥ := by

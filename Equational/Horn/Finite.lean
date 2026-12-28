@@ -19,14 +19,6 @@ structure Table (L : Signature.{0,0}) where
   eq : DecidableEq obj.alg.carrier
   test : ∀ {n} (p : L.Rel n) (t : Fin n → obj), Decidable (obj.rel p t)
 
-abbrev Slot (F : Nat → Type) (X : Type) := Σ n, F n × (Fin n → X)
-def slots {F : Nat → Type} {X : Type} (s : Enum (Σ n, F n)) (e : Enum X) :
-    Enum (Slot F X) where
-  items := s.items.flatMap fun i => (e.tuples i.1).items.map fun t => ⟨i.1,i.2,t⟩
-  covers := by
-    rintro ⟨n,p,t⟩
-    exact List.mem_flatMap.mpr ⟨⟨n,p⟩,s.covers _,List.mem_map.mpr ⟨t,(e.tuples n).covers _,rfl⟩⟩
-
 def tab {m} (f : Slot L.Func (Fin m) → Fin m) (g : Slot L.Rel (Fin m) → Bool) :
     Table L where
   obj := ⟨⟨Fin m,Free.raw ⟨fun {n} op t => f ⟨n,op,t⟩⟩⟩,fun {n} p t => g ⟨n,p,t⟩ = true⟩

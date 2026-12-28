@@ -79,6 +79,6 @@ example : siPart (𝕍 K) = siPart (ℍ (𝕊 K)) := by
       refine ⟨[false,true],?_⟩
       change ∀ x : Bool, x ∈ [false,true]
       intro x; cases x <;> simp
-  · rw [variety_generated,class_cd_iff]
+  · rw [hsp,class_cd_iff]
     exact majority_cd vote
 end Tests.TermConditions

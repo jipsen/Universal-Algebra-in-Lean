@@ -20,7 +20,7 @@ For an existing residuated lattice the bundled map `MacNeille.embedding X` is a 
 
 ## AO and AP · Polarities and residuated frames
 
-[Polarity](Equational/Extension/Polarity.lean) starts with any incidence $R\subseteq X\times Y$. The derivations taking common attributes and common objects form an antitone Galois connection. Concepts are represented by closed extents. Their intents are recovered by `upper`. The concept lattice is complete. Object concepts are join-dense and attribute concepts meet-dense, with $\gamma(x)\le\mu(y)\iff xRy$.
+[Polarity](Equational/Polarity.lean) starts with any incidence $R\subseteq X\times Y$. The derivations taking common attributes and common objects form an antitone Galois connection. Concepts are represented by closed extents. Their intents are recovered by `upper`. The concept lattice is complete. Object concepts are join-dense and attribute concepts meet-dense, with $\gamma(x)\le\mu(y)\iff xRy$.
 
 A `ResFrame` combines an associative ordered ternary frame with a polarity. Incidence columns must be downsets and their left and right residual translations must again be represented by columns. The theorem `ResFrame.nuclear` derives the nucleus inequality from these translations. The resulting `ResFrame.algebra` is a complete residuated lattice, and `toConcept` and `ofConcept` are mutually inverse. Taking order as incidence recovers exactly the MacNeille nucleus (`orderClosure`).
 

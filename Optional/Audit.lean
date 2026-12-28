@@ -1,3 +1,4 @@
+import Equational.Horn.Algebraic
 import Tests.Extensions
 import Tests.Horn
 import Equational.ResiduatedLattice
@@ -216,3 +217,9 @@ import Tests.Products
 #print axioms Equational.Horn.Frame.Discrete.represent
 #print axioms Equational.Horn.atomic_hsp
 #print axioms Equational.Horn.atomic_fixed
+#print axioms Equational.Quasi.holds_toHorn
+#print axioms Equational.Quasi.Rel.from_toHorn
+#print axioms Equational.Quasi.Rel.to_fromHorn
+#print axioms Equational.Quasi.Rel.toHorn_le
+#print axioms Equational.FactBasis.meet_cmi
+#print axioms Equational.PredicateClosure.ofIntersections_closed
