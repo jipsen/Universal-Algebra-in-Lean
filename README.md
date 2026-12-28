@@ -224,7 +224,7 @@ lake env lean Optional/Audit.lean
 ### How to cite
 
 Jipsen, P. (2026). *Universal Algebra in Lean* (Version 0.16.0) [Computer software].
-[GitHub release](https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.16.0).
+Zenodo. [doi:10.5281/zenodo.25731476](https://doi.org/10.5281/zenodo.25731476) · [GitHub release](https://github.com/jipsen/Universal-Algebra-in-Lean/releases/tag/v0.16.0).
 
 See [CITATION.cff](CITATION.cff) for machine-readable metadata. For a
 specific formalization, include the module, declaration name and Lean version.
