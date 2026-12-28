@@ -1,1 +1,0 @@
-import Equational.Structures.ResiduatedLattice

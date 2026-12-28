@@ -149,7 +149,7 @@ def lean_checks(name, n, rows):
         def item(x):
             return str(bool(x)).lower() if relation else str(x)
         return "#[" + ",".join("#[" + ",".join(map(item, t)) + "]" for t in tables) + "]"
-    yield "import Tests.Horn.Horn\nimport Equational.Finite.HornExport\nopen Equational.Horn Equational.Horn.Finite"
+    yield "import Tests.Horn.Horn\nimport UniversalAlgebra.Finite.HornExport\nopen UniversalAlgebra.Horn UniversalAlgebra.Horn.Finite"
     for i, row in enumerate(rows):
         yield (f"def candidate{i} := readTable Tests.Horn.{alpha} {n-1} "
                f"{arrays(row[:count], False)} {arrays(row[count:], True)}")

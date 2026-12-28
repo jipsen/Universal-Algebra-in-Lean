@@ -1,0 +1,3 @@
+import UniversalAlgebra.Congruence.CongruenceLattice
+import UniversalAlgebra.Congruence.FiniteGeneration
+import UniversalAlgebra.Congruence.Quotient

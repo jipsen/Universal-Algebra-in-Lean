@@ -1,5 +1,5 @@
 import Examples.Finite.FiniteSI
-open Equational.Search Examples.FiniteSI
+open UniversalAlgebra.Search Examples.FiniteSI
 
 def main : IO Unit := do
   let A := D 3

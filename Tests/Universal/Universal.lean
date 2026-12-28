@@ -1,8 +1,8 @@
-import Equational.Universal
+import UniversalAlgebra.Universal
 import Tests.Horn.Horn
 
 namespace Tests.Universal
-open Equational Equational.Horn Equational.Horn.Finite
+open UniversalAlgebra UniversalAlgebra.Horn UniversalAlgebra.Horn.Finite
 universe u
 
 universal class Mixed (A : Type u) where

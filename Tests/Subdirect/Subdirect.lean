@@ -1,5 +1,5 @@
-import Equational
-open Equational Equational.Birkhoff Equational.CompleteOrder
+import UniversalAlgebra
+open UniversalAlgebra UniversalAlgebra.Birkhoff UniversalAlgebra.CompleteOrder
 namespace Tests.Subdirect
 universe s u
 variable {S : Nat → Type s} {T : Theory S} {A : Type u} (a : Model T A)

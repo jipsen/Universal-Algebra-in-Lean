@@ -137,7 +137,7 @@ def lean(ds):
     if not ds or any(a.sig != ds[0].sig for a in ds):
         raise ValueError('Lean import needs one common signature')
     sig = ds[0].sig
-    out = ['import Equational.Finite.TableIO','namespace Imported','open Equational Equational.Search',
+    out = ['import UniversalAlgebra.Finite.TableIO','namespace Imported','open UniversalAlgebra UniversalAlgebra.Search',
            'inductive Sig : Nat → Type']
     syms, names = [], []
     for i,(s,k) in enumerate(sig):

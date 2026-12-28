@@ -1,7 +1,7 @@
 
-import Equational.Universal
+import UniversalAlgebra.Universal
 namespace Examples.Universal
-open Equational.Horn
+open UniversalAlgebra.Horn
 universe u
 
 universal class Selector (X : Type u) where

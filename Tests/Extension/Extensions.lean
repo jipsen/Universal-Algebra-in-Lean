@@ -1,8 +1,8 @@
-import Equational
+import UniversalAlgebra
 import Tests.Horn.Horn
 
 namespace Tests.Extensions
-open Equational Equational.Horn
+open UniversalAlgebra UniversalAlgebra.Horn
 universe u
 variable {X : Type u}
 example [R : ResiduatedLattice X] :
@@ -18,7 +18,7 @@ example (B : Bounded X) (x y : X) :
       (B.eta ∘ fun i => if i = 0 then x else y) = CompleteOrder.join (B.eta x) (B.eta y) :=
   (Bounded.extends_op (B := B) _ (fun i : Fin 2 => if i = 0 then x else y)).1.trans (B.join_eta x y)
 example (K : ClassOf.{0,0,0} Graph.sig) : 𝕍 K = ModAt (At K) := atomic_hsp.{0,0,0} K
-open Equational.Horn.Finite
+open UniversalAlgebra.Horn.Finite
 def two := readTable Tests.Horn.graph 1 #[] #[#[false,true,true,false]]
 def looped := readTable Tests.Horn.graph 1 #[] #[#[true,true,true,false]]
 example : (spec Graph.laws Graph.denials).Models two.obj :=

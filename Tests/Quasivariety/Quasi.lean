@@ -1,7 +1,7 @@
-import Equational.Finite.Fast
+import UniversalAlgebra.Finite.Fast
 
 namespace Tests.Quasi
-open Equational Equational.Search Equational.Birkhoff Equational.Quasi
+open UniversalAlgebra UniversalAlgebra.Search UniversalAlgebra.Birkhoff UniversalAlgebra.Quasi
 inductive Sig : Nat → Type
   | c : Sig 0
   | d : Sig 0

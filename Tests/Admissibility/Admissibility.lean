@@ -1,9 +1,9 @@
-import Equational.Admissibility.FiniteAdmissibility
-import Equational.Relative.RelativeVariety
+import UniversalAlgebra.Admissibility.FiniteAdmissibility
+import UniversalAlgebra.Relative.RelativeVariety
 import Tests.Quasivariety.QuasiDevelopment
 
 namespace Tests.Quasi
-open Equational Equational.Quasi Equational.Birkhoff Equational.Search
+open UniversalAlgebra UniversalAlgebra.Quasi UniversalAlgebra.Birkhoff UniversalAlgebra.Search
 
 theorem free_ne : first (omega freeT) ≠ second (omega freeT) := by
   intro e

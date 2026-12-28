@@ -4,7 +4,7 @@ import Tests.Basic.Products
 /-! Regression tests for deduction, free objects and changes of universe. -/
 
 namespace Tests.Free
-open Equational
+open UniversalAlgebra
 open Bands
 universe u v w
 variable {X : Type u} {Y : Type v} {A : Type w}
@@ -70,8 +70,8 @@ example {T U : Theory Band.Sym} (e : T.closure = U.closure)
     {p q : Band.Term X} (d : Derives T p q) : Derives U p q :=
   d.cut (fun ⦃_ _ _⦄ h => e ▸ Theory.extensive T h)
 
-example (a : Model Band.Law A) (f : Hom (Equational.Free.model Band.Law Empty) a) :
-    f = Equational.Free.initialMap a := Equational.Free.initial_unique a f
+example (a : Model Band.Law A) (f : Hom (UniversalAlgebra.Free.model Band.Law Empty) a) :
+    f = UniversalAlgebra.Free.initialMap a := UniversalAlgebra.Free.initial_unique a f
 
 -- An actual infinite theory and an equation using a single axiom.
 def allPairs : Theory Magma.Sym := fun _ _ _ => True

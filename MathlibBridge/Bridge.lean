@@ -1,4 +1,4 @@
-import Equational.Horn.Structures
+import UniversalAlgebra.Horn.Structures
 import Mathlib.ModelTheory.Semantics
 import Mathlib.Combinatorics.SimpleGraph.Maps
 import Mathlib.Algebra.Group.Basic
@@ -6,7 +6,7 @@ import Mathlib.Algebra.Group.Hom.Defs
 import Mathlib.Algebra.Order.Monoid.Defs
 import Mathlib.Algebra.Order.Hom.Monoid
 
-namespace Equational.Horn.Mathlib
+namespace UniversalAlgebra.Horn.Mathlib
 universe s r u v
 variable {L : Signature.{s,r}} {A : Obj.{s,r,u} L} {B : Obj.{s,r,v} L}
 
@@ -85,7 +85,7 @@ theorem chain_sat (A : Obj L) (ρ : Fin n → A) (l : List (Atom L n))
 
 theorem clause_correct (A : Obj L) (c : Clause L) :
     (∀ ρ : Fin c.n → A, (clause c).Realize ρ) ↔ Holds A c := by
-  simp only [clause,chain_sat,atom_sat,Holds,Equational.PositiveClause.Holds]
+  simp only [clause,chain_sat,atom_sat,Holds,UniversalAlgebra.PositiveClause.Holds]
 theorem denial_correct (A : Obj L) (d : Denial L) :
     (∀ ρ : Fin d.n → A, (denial d).Realize ρ) ↔ Avoid A d := by
   simp only [denial,chain_sat,Avoid]
@@ -280,4 +280,4 @@ theorem universalTheory_correct (A : Obj L) (T : UC.Theory L) :
     constructor
     rintro σ ⟨c,k,rfl⟩
     exact (universal_correct A c).mpr (h c k)
-end Equational.Horn.Mathlib
+end UniversalAlgebra.Horn.Mathlib

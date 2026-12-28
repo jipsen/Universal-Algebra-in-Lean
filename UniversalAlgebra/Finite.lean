@@ -1,0 +1,11 @@
+import UniversalAlgebra.Finite.Compute
+import UniversalAlgebra.Finite.Downsets
+import UniversalAlgebra.Finite.Enumeration
+import UniversalAlgebra.Finite.Fast
+import UniversalAlgebra.Finite.FiniteSearch
+import UniversalAlgebra.Finite.HSOrder
+import UniversalAlgebra.Finite.HornExport
+import UniversalAlgebra.Finite.QuasiSearch
+import UniversalAlgebra.Finite.SICatalogue
+import UniversalAlgebra.Finite.Subquotients
+import UniversalAlgebra.Finite.TableIO

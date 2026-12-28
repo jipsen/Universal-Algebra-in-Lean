@@ -1,9 +1,0 @@
-import Equational.Variety.Basic
-import Equational.Variety.Duality
-import Equational.Variety.FullyInvariant
-import Equational.Variety.HSP
-import Equational.Variety.InvariantCongruence
-import Equational.Variety.InvariantQuotient
-import Equational.Variety.RelativeBasis
-import Equational.Variety.RelativePairs
-import Equational.Variety.Subvariety

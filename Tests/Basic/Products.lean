@@ -1,4 +1,4 @@
-import Equational
+import UniversalAlgebra
 
 /-! Regression tests for arities, implicit arguments, inheritance and universes. -/
 
@@ -66,11 +66,11 @@ example (a : Involutive A) (b : Involutive B) :
 
 example (x : ∀ i, Involutive (X i)) :
     Involutive.toModel (@Involutive.instPi I X x) =
-      Equational.Model.pi (fun i => Involutive.toModel (x i)) :=
+      UniversalAlgebra.Model.pi (fun i => Involutive.toModel (x i)) :=
   Involutive.toModel_ofModel _
 
 -- Check the representation maps are also executable on a concrete carrier.
-def boolPoint : Equational.Model Pointed.Law Bool :=
+def boolPoint : UniversalAlgebra.Model Pointed.Law Bool :=
   Pointed.toModel { unit := true }
 
 #guard (@Pointed.unit _ (Pointed.ofModel (boolPoint.prod boolPoint))) == (true, true)
@@ -83,7 +83,7 @@ namespace Nested
 derive_theory Plain
 end Nested
 
-example : Equational.Representation Plain.{u} Plain.Law := Plain.representation
+example : UniversalAlgebra.Representation Plain.{u} Plain.Law := Plain.representation
 
 run_cmd do
   if (← Lean.getEnv).contains (``Plain ++ `instProd) then

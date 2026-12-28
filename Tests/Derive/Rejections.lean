@@ -1,4 +1,4 @@
-import Equational
+import UniversalAlgebra
 
 /-! Verify that each unsupported presentation is rejected during reflection. -/
 

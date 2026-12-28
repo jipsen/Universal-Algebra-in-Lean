@@ -1,3 +1,0 @@
-import Equational.Quasivariety.Basic
-import Equational.Quasivariety.QuasiCompact
-import Equational.Quasivariety.QuasiTheory

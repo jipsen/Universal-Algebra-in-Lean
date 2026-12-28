@@ -1,3 +1,0 @@
-import Equational.Congruence.CongruenceLattice
-import Equational.Congruence.FiniteGeneration
-import Equational.Congruence.Quotient

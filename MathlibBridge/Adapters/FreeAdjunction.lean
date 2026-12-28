@@ -1,4 +1,4 @@
-import Equational.Logic.Consequence
+import UniversalAlgebra.Logic.Consequence
 import Adapters.MathlibCategory
 import Mathlib.CategoryTheory.Adjunction.Basic
 
@@ -9,7 +9,7 @@ For a small signature, free algebras on types in universe `u` again have
 carriers in universe `u`. The bijection restricts an algebra homomorphism to
 the generators. Its inverse extends a function by evaluation.
 
-For a generated class `Band`, open `CategoryTheory Equational` and try
+For a generated class `Band`, open `CategoryTheory UniversalAlgebra` and try
 
 ```lean
 example : Free.functor.{0} Band.Law ⊣ forget Band.Alg.{0} :=
@@ -18,7 +18,7 @@ example : (forget Band.Alg.{0}).IsRightAdjoint := inferInstance
 ```
 -/
 
-namespace Equational.Free
+namespace UniversalAlgebra.Free
 open CategoryTheory
 
 universe u
@@ -79,4 +79,4 @@ example (X : Type u) (A : Algebra.{0,u} T) (v : X → A) (x : X) :
   rw [adjunction_homEquiv]
   exact homEquiv_symm_gen T v x
 
-end Equational.Free
+end UniversalAlgebra.Free

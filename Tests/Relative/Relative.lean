@@ -1,5 +1,5 @@
-import Equational
-open Equational Equational.CompleteOrder Equational.Birkhoff
+import UniversalAlgebra
+open UniversalAlgebra UniversalAlgebra.CompleteOrder UniversalAlgebra.Birkhoff
 universe u
 variable {S : Nat → Type u} (V : Variety S)
 

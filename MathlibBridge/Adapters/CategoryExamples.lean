@@ -1,5 +1,5 @@
 import Adapters.FreeAdjunction
-import Equational
+import UniversalAlgebra
 import Mathlib.Algebra.Group.Prod
 import Mathlib.Algebra.Group.Pi.Basic
 
@@ -32,16 +32,16 @@ example (θ : Band.Con A) : Band.of A ⟶ Band.of (Band.Quotient θ) := Band.mkQ
 
 example (θ : Band.Con A) (f : Band.Hom A B)
     (h : ∀ ⦃x y⦄, θ.r x y → f x = f y) :
-    Equational.Algebra.ofHom (Band.mkQ θ) ≫ Equational.Algebra.ofHom (Band.lift θ f h) =
-      Equational.Algebra.ofHom f := Band.lift_comp_mkQ θ f h
+    UniversalAlgebra.Algebra.ofHom (Band.mkQ θ) ≫ UniversalAlgebra.Algebra.ofHom (Band.lift θ f h) =
+      UniversalAlgebra.Algebra.ofHom f := Band.lift_comp_mkQ θ f h
 
-example : Equational.Free.functor.{u} Band.Law ⊣ forget Band.Alg.{u} :=
-  Equational.Free.adjunction Band.Law
+example : UniversalAlgebra.Free.functor.{u} Band.Law ⊣ forget Band.Alg.{u} :=
+  UniversalAlgebra.Free.adjunction Band.Law
 
 example : (forget Band.Alg.{u}).IsRightAdjoint := inferInstance
 
 example (D : Band.Alg.{0}) (ρ : Nat → D) :
-    ((Equational.Free.adjunction Band.Law).homEquiv Nat D).symm (TypeCat.ofHom ρ)
+    ((UniversalAlgebra.Free.adjunction Band.Law).homEquiv Nat D).symm (TypeCat.ofHom ρ)
       (Band.Free.gen 19) = ρ 19 := rfl
 
 end CategoryExamples

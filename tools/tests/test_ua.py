@@ -96,7 +96,7 @@ class Tests(unittest.TestCase):
                 path = Path(tmp)/'Imported.lean'
                 dst = Path(tmp)/'result.json'
                 path.write_text(ua.lean([d])+
-                    '\ndef main (args : List String) : IO Unit := Equational.Search.Table.writeJSON (args.headD "") Imported.tables Imported.names\n')
+                    '\ndef main (args : List String) : IO Unit := UniversalAlgebra.Search.Table.writeJSON (args.headD "") Imported.tables Imported.names\n')
                 subprocess.run(['lake','env','lean','--run',str(path),str(dst)],check=True)
                 self.assertEqual(ua.load(dst),[d])
 

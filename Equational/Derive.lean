@@ -1,9 +1,0 @@
-import Equational.Derive.Algebra
-import Equational.Derive.ElabSupport
-import Equational.Derive.Free
-import Equational.Derive.Generate
-import Equational.Derive.Horn
-import Equational.Derive.Induction
-import Equational.Derive.Presented
-import Equational.Derive.Quasivariety
-import Equational.Derive.Reflect

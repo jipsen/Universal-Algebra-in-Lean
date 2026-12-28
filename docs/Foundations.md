@@ -25,13 +25,13 @@
   `Quasi.Clause.assumptions`); use `PositiveClause.mk` with named type
   information where inference needs it. Existing `quasi_id` and class
   declaration commands continue to work.
-* The generic polarity is in `Equational.Order.Polarity` and the complete order
-  in `Equational.Order.CompleteOrder`. The old import paths still bring them
-  into scope. Horn finite slots now live in `Equational.Search`.
+* The generic polarity is in `UniversalAlgebra.Order.Polarity` and the complete order
+  in `UniversalAlgebra.Order.CompleteOrder`. The short imports `UniversalAlgebra.Polarity` and
+  `UniversalAlgebra.CompleteOrder` also bring them into scope. Horn finite slots now live in `UniversalAlgebra.Search`.
 
 ## Equality-only and mixed Horn theories
 
-`Equational.Horn.Algebraic` proves mutually inverse translations
+`UniversalAlgebra.Horn.Algebraic` proves mutually inverse translations
 `Quasi.toHorn` and `Quasi.fromHorn`, preservation of satisfaction and
 model classes, and mutually inverse order-preserving translations of
 relative congruences. This is a formal comparison, not merely a naming

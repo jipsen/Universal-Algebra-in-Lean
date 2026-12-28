@@ -8,7 +8,7 @@ This file constructs an actual quotient and computes with its operations.
 -/
 
 namespace Transfers
-open Equational
+open UniversalAlgebra
 
 local instance : SumMonoid Nat := SumMonoid.ofModel naturals
 local instance {k : Nat} : SumMonoid (Fin (k+1)) := residues k

@@ -1,10 +1,10 @@
 # Completions, representations, finite search and categories
 
-Import `Equational` and open `Equational.Horn`. The examples in [Tests/Extension/Extensions.lean](../Tests/Extension/Extensions.lean) typecheck against the public entry point.
+Import `UniversalAlgebra` and open `UniversalAlgebra.Horn`. The examples in [Tests/Extension/Extensions.lean](../Tests/Extension/Extensions.lean) typecheck against the public entry point.
 
 ## MacNeille completion
 
-[Cuts](../Equational/Extension/Cuts.lean) constructs the complete residuated lattice of fixed downsets of the MacNeille closure on a residuated pomonoid $P$. Its carrier is `MacNeille.Cut P`, its order is inclusion and its operations are supplied by `MacNeille.completion P`. For $C(S)=S^{ul}$ they are
+[Cuts](../UniversalAlgebra/Extension/Cuts.lean) constructs the complete residuated lattice of fixed downsets of the MacNeille closure on a residuated pomonoid $P$. Its carrier is `MacNeille.Cut P`, its order is inclusion and its operations are supplied by `MacNeille.completion P`. For $C(S)=S^{ul}$ they are
 
 $$A\wedge B=A\cap B,\qquad A\vee B=C(A\cup B),\qquad A\otimes B=C(A\cdot B),\qquad 1=C(↓e).$$
 
@@ -16,17 +16,17 @@ For an existing residuated lattice the bundled map `MacNeille.embedding X` is a 
 
 ## Nuclei and conuclei
 
-[Nucleus](../Equational/Extension/Nucleus.lean) works over arbitrary residuated pomonoids, with no commutativity assumption. For a nucleus $j$, the fixed points carry $j(xy)$ as product, $j(e)$ as unit and the original residuals. The key simplifications are $j(j(x)y)=j(xy)=j(xj(y))$. For a conucleus $k$ fixing the unit, the fixed points are closed under multiplication and the residuals are $k(x\backslash z)$ and $k(z/y)$. Both constructions produce a `ResiduatedPomonoid`. The generic constructor `CompleteRL.make` equips one with a residuated lattice structure when its order agrees with a supplied complete order.
+[Nucleus](../UniversalAlgebra/Extension/Nucleus.lean) works over arbitrary residuated pomonoids, with no commutativity assumption. For a nucleus $j$, the fixed points carry $j(xy)$ as product, $j(e)$ as unit and the original residuals. The key simplifications are $j(j(x)y)=j(xy)=j(xj(y))$. For a conucleus $k$ fixing the unit, the fixed points are closed under multiplication and the residuals are $k(x\backslash z)$ and $k(z/y)$. Both constructions produce a `ResiduatedPomonoid`. The generic constructor `CompleteRL.make` equips one with a residuated lattice structure when its order agrees with a supplied complete order.
 
 ## Polarities and residuated frames
 
-[Polarity](../Equational/Order/Polarity.lean) starts with any incidence $R\subseteq X\times Y$. The derivations taking common attributes and common objects form an antitone Galois connection. Concepts are represented by closed extents. Their intents are recovered by `upper`. The concept lattice is complete. Object concepts are join-dense and attribute concepts meet-dense, with $\gamma(x)\le\mu(y)\iff xRy$.
+[Polarity](../UniversalAlgebra/Order/Polarity.lean) starts with any incidence $R\subseteq X\times Y$. The derivations taking common attributes and common objects form an antitone Galois connection. Concepts are represented by closed extents. Their intents are recovered by `upper`. The concept lattice is complete. Object concepts are join-dense and attribute concepts meet-dense, with $\gamma(x)\le\mu(y)\iff xRy$.
 
 A `ResFrame` combines an associative ordered ternary frame with a polarity. Incidence columns must be downsets and their left and right residual translations must again be represented by columns. The theorem `ResFrame.nuclear` derives the nucleus inequality from these translations. The resulting `ResFrame.algebra` is a complete residuated lattice, and `toConcept` and `ofConcept` are mutually inverse. Taking order as incidence recovers exactly the MacNeille nucleus (`orderClosure`).
 
 ## Canonical extensions
 
-[Canonical](../Equational/Extension/Canonical.lean) treats bounded lattices without distributivity. It uses all filters and ideals, including the improper ones, with incidence given by nonempty intersection. The point associated to $a$ is the extent of filters containing $a$. Theorems `order`, `meet_eta`, `join_eta`, `top_eta` and `bot_eta` give a bounded lattice embedding.
+[Canonical](../UniversalAlgebra/Extension/Canonical.lean) treats bounded lattices without distributivity. It uses all filters and ideals, including the improper ones, with incidence given by nonempty intersection. The point associated to $a$ is the extent of filters containing $a$. Theorems `order`, `meet_eta`, `join_eta`, `top_eta` and `bot_eta` give a bounded lattice embedding.
 
 * `Bounded.dense` writes every element both as a join of meets and as a meet of joins of embedded elements.
 * `Bounded.compact` reduces an inequality between a meet and a join of embedded sets to one between finite subfamilies. The proof extracts finite support from inductively generated filters and ideals.
@@ -36,13 +36,13 @@ This construction differs from MacNeille completion. A canonical extension requi
 
 ## Bounded morphisms and relational duality
 
-[Dual](../Equational/Extension/Dual.lean) uses monotone maps that pull back the unit downset exactly, preserve the ternary relation and lift any related triple when any one of its coordinates is specified in the source. These exact lifting conditions are sufficient in the ordered case. Inverse image preserves all six complex-algebra operations, reverses composition and determines the frame map uniquely.
+[Dual](../UniversalAlgebra/Extension/Dual.lean) uses monotone maps that pull back the unit downset exactly, preserve the ternary relation and lift any related triple when any one of its coordinates is specified in the source. These exact lifting conditions are sufficient in the ordered case. Inverse image preserves all six complex-algebra operations, reverses composition and determines the frame map uniquely.
 
 For discrete orders, `Frame.Discrete.represent` recovers a bounded map from a powerset map preserving the top, complements, decomposition into singletons, unit, fusion and both residuals. `inverseImage` gives the other direction. This is a correspondence of morphisms between the specified powerset algebras. No converse for arbitrary ordered frames or representation theorem for all abstract residuated lattices as full powersets is assumed.
 
 ## Atomic HSP
 
-[Atomic](../Equational/Extension/Atomic.lean) proves
+[Atomic](../UniversalAlgebra/Extension/Atomic.lean) proves
 
 $$\mathbb V(K)=\mathbb H\mathbb S\mathbb P(K)=\mathrm{Mod}_{at}(\mathrm{At}(K)).$$
 
@@ -52,7 +52,7 @@ For a proposed model $A$, form the term algebra on its carrier, initially with e
 
 ## Finite model search
 
-[Export](../Equational/Finite/HornExport.lean) serializes the actual clauses and denials. [HornExport](../Examples/Finite/HornExport.lean) supplies two examples. The alphabet lists must have no duplicate symbols. Function symbols precede relations. A bare integer denotes a variable and an array denotes a symbol index followed by arguments. Equality uses the string "=" and a null conclusion expresses a denial. Each output model lists one flattened table per symbol in lexicographic tuple order, with the last coordinate varying fastest.
+[Export](../UniversalAlgebra/Finite/HornExport.lean) serializes the actual clauses and denials. [HornExport](../Examples/Finite/HornExport.lean) supplies two examples. The alphabet lists must have no duplicate symbols. Function symbols precede relations. A bare integer denotes a variable and an array denotes a symbol index followed by arguments. Equality uses the string "=" and a null conclusion expresses a denial. Each output model lists one flattened table per symbol in lexicographic tuple order, with the last coordinate varying fastest.
 
 [The search](../tools/search/horn_search.py) grounds the clauses, propagates forced values and rejects a partial table if a relabelling already has a strictly smaller decided prefix. An unknown earlier comparison stops the test. For a function, a permutation acts on inputs and outputs. For a predicate it acts only on inputs. The method stores all permutations and grounded rules, which limits practical sizes. Use `--labelled` to turn off symmetry breaking.
 
@@ -80,7 +80,7 @@ The optimized Python enumeration is computational. Lean replay proves modelhood 
 
 ## Mathlib categories
 
-From `MathlibBridge`, run `lake update`, then the cache command in [Horn.md](Horn.md), `lake build` and `lake env lean Audit.lean`. Import `Categories` and open `Equational.Horn.Mathlib`.
+From `MathlibBridge`, run `lake update`, then the cache command in [Horn.md](Horn.md), `lake build` and `lake env lean Audit.lean`. Import `Categories` and open `UniversalAlgebra.Horn.Mathlib`.
 
 [Categories](../MathlibBridge/Categories.lean) equips mixed objects with a Mathlib category and a faithful carrier functor. Embeddings are monic and surjections epic. Universal Horn models form a full subcategory. The functors translating structures and maps in both directions give `equivalence`. The semantic translation theorem restricts this to `modelEquivalence` for each theory, including theories with denials. The target bundles Mathlib first-order structures and their homomorphisms, allowing empty carriers.
 

@@ -1,0 +1,6 @@
+import UniversalAlgebra.Extension.Atomic
+import UniversalAlgebra.Extension.Canonical
+import UniversalAlgebra.Extension.Cuts
+import UniversalAlgebra.Extension.Dual
+import UniversalAlgebra.Extension.Nucleus
+import UniversalAlgebra.Extension.Polarity

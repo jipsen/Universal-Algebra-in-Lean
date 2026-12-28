@@ -1,0 +1,4 @@
+import UniversalAlgebra.Logic.Compactness
+import UniversalAlgebra.Logic.Consequence
+import UniversalAlgebra.Logic.Deduction
+import UniversalAlgebra.Logic.Theory

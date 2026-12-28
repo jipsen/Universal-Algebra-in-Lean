@@ -2,7 +2,7 @@ name = "horn_mathlib"
 defaultTargets = ["Bridge", "Categories", "Adapters", "Optional"]
 
 [[require]]
-name = "equational"
+name = "UniversalAlgebra"
 path = ".."
 
 [[require]]

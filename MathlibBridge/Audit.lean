@@ -1,6 +1,6 @@
 import Categories
 import Bridge
-open Equational.Horn.Mathlib
+open UniversalAlgebra.Horn.Mathlib
 #print axioms theory_correct
 #print axioms fo_roundtrip
 #print axioms obj_roundtrip
@@ -10,10 +10,10 @@ open Equational.Horn.Mathlib
 #print axioms orderHom_roundtrip
 
 example {V : Type} (G : SimpleGraph V) :
-    let A := Equational.Horn.Graph.toObj (ofGraph G)
+    let A := UniversalAlgebra.Horn.Graph.toObj (ofGraph G)
     letI := toFO A
-    (foTheory Equational.Horn.Graph.theory).Model A :=
-  (theory_correct _ _).mpr (Equational.Horn.Graph.models (ofGraph G))
+    (foTheory UniversalAlgebra.Horn.Graph.theory).Model A :=
+  (theory_correct _ _).mpr (UniversalAlgebra.Horn.Graph.models (ofGraph G))
 
 #print axioms equivalence
 #print axioms modelEquivalence

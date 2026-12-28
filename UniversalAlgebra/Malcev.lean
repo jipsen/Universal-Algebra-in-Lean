@@ -1,0 +1,6 @@
+import UniversalAlgebra.Malcev.Basic
+import UniversalAlgebra.Malcev.Day
+import UniversalAlgebra.Malcev.FiniteJonsson
+import UniversalAlgebra.Malcev.JonssonLemma
+import UniversalAlgebra.Malcev.Permutability
+import UniversalAlgebra.Malcev.TermConditions

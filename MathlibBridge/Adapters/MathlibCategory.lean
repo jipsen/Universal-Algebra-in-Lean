@@ -1,5 +1,5 @@
 import Mathlib.CategoryTheory.ConcreteCategory.Forget
-import Equational.Morphism.Category
+import UniversalAlgebra.Morphism.Category
 
 /-!
 # Mathlib adapter for categories of algebras
@@ -9,7 +9,7 @@ are exactly those of the core library. The concrete category instance supplies
 mathlib's faithful forgetful functor to types.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 open CategoryTheory
 
 universe s u v
@@ -39,7 +39,7 @@ namespace Algebra
 /-- Give a homomorphism an explicit categorical arrow type. This makes
 diagrammatic composition infer the objects even for unbundled carriers. -/
 abbrev ofHom {A B : Type u} {a : Model T A} {b : Model T B}
-    (f : Equational.Hom a b) :
+    (f : UniversalAlgebra.Hom a b) :
     (⟨A, a⟩ : Algebra T) ⟶ (⟨B, b⟩ : Algebra T) := f
 
 variable {X Y Z : Algebra.{s,u} T}
@@ -47,7 +47,7 @@ variable {X Y Z : Algebra.{s,u} T}
 example : (forget (Algebra.{s,u} T)).Faithful := inferInstance
 
 example {A B C : Type u} {a : Model T A} {b : Model T B} {c : Model T C}
-    (f : Equational.Hom a b) (g : Equational.Hom b c) :
+    (f : UniversalAlgebra.Hom a b) (g : UniversalAlgebra.Hom b c) :
     ofHom f ≫ ofHom g = ofHom (g.comp f) := rfl
 
 example (x : X) : (𝟙 X) x = x := rfl
@@ -64,4 +64,4 @@ example (f g : X ⟶ Y) (h : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.ext_apply h
 
 end Algebra
-end Equational
+end UniversalAlgebra

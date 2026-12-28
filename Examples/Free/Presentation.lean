@@ -44,11 +44,11 @@ example (f : SumMonoid.Hom (SumMonoid.Presented R) Nat)
   SumMonoid.Presented.lift_unique R Nat.succ respects f hf
 
 -- Local consequence quantifies over assignments respecting R.
-example : Equational.Presented.Entails SumMonoid.Law R
+example : UniversalAlgebra.Presented.Entails SumMonoid.Law R
     (plus (var 0) (var 0)) (var 1) :=
-  (Equational.Presented.ofTerm_eq_iff _ _ _ _).mp (SumMonoid.Presented.rel R.twice)
+  (UniversalAlgebra.Presented.ofTerm_eq_iff _ _ _ _).mp (SumMonoid.Presented.rel R.twice)
 
-example : ¬ Equational.Presented.Entails SumMonoid.Law R
+example : ¬ UniversalAlgebra.Presented.Entails SumMonoid.Law R
     (plus (var 1) (var 1)) (var 2) := by
   intro h
   have e : (4 : Nat) = 3 := h.inModel naturals Nat.succ respects
