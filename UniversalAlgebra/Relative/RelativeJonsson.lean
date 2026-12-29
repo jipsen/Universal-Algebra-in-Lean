@@ -17,7 +17,7 @@ theorem relative_birkhoff : 𝕍ᵣ T K A ↔ ModelsOf T A ∧ Mod (Id K) A :=
   and_congr_right fun _ => hsp_iff
 
 theorem kernel_cmi (f : Algebra.Hom D A) (onto : ∀ y, ∃ x, f x = y)
-    (a : ModelsOf T A) (r : RSI T A) : (Rel.kernel f a).CMI := by
+    (a : ModelsOf T A) (r : RelativelySubdirectlyIrreducible T A) : (Rel.kernel f a).CMI := by
   obtain ⟨s,hs⟩ := Classical.skolem.mp onto
   obtain ⟨x,y,n,k⟩ := (rsi_pair a).mp r
   refine (Rel.cmi_iff _).mpr ⟨s x,s y,fun e => n ((hs x).symm.trans (Eq.trans e (hs y))),?_⟩
@@ -52,50 +52,17 @@ theorem relative_ultra (j : Algebra.Hom D (Algebra.pi F))
     (inj : ∀ ⦃x y⦄, j x = j y → x = y) (m : ∀ i, ModelsOf T (F i))
     (θ : Rel T D) (h : θ.CMI) (prime : θ.Prime) :
     ∃ U : Ultra I, ∀ ⦃x y⦄, U.mem (fun i => j x i = j y i) → θ.con.r x y := by
-  classical
-  let C := agreement j m
-  let G : IndexFilter I := {
-    mem p := ¬ C (fun i => ¬ p i) ≤ θ
-    full := by
-      obtain ⟨x,y,n,_⟩ := (Rel.cmi_iff θ).mp h
-      exact fun k => n (k (x := x) (y := y) fun _ t => False.elim (t trivial))
-    up := by
-      intro p q hp g k
-      exact hp fun _ _ e => k fun i hi => e i (fun t => hi (g i t))
-    both := by
-      intro p q hp hq k
-      let b := C (fun i => ¬ p i)
-      let c := C (fun i => ¬ q i)
-      apply Or.elim (prime b c _) hp hq
-      obtain ⟨l,r⟩ := le_meet.mp (refl (b ⊓ c))
-      intro x y e
-      apply k
-      intro i hi
-      by_cases g : p i
-      · exact r e i (fun t => hi ⟨g,t⟩)
-      · exact l e i g }
-  have proper : ¬ G.mem (fun _ => False) := by
-    intro k
-    apply k
-    intro x y e
-    have g := inj (x := x) (y := y) (funext fun i => e i id)
-    subst y
-    exact θ.con.iseqv.refl _
-  obtain ⟨U,le⟩ := G.extend proper
-  refine ⟨U,?_⟩
+  obtain ⟨x,y,ne,_⟩ := (Rel.cmi_iff θ).mp h
+  apply coordinate_ultra j inj θ.con ⟨x,y,ne⟩
+  intro p q le
+  apply prime (agreement j m p) (agreement j m q)
+  obtain ⟨l,r⟩ := le_meet.mp (refl (agreement j m p ⊓ agreement j m q))
   intro x y e
-  let p := fun i => j x i = j y i
-  have l : C p ≤ θ := by
-    apply Classical.byContradiction
-    intro bad
-    have k : G.mem (fun i => ¬ p i) := by
-      intro g
-      exact bad fun _ _ t => g fun i hi => t i (Classical.byContradiction hi)
-    exact U.proper (U.up (U.both e (le _ k)) fun _ g => g.2 g.1)
-  exact l fun _ t => t
+  exact le ((le_meet.mpr ⟨l,r⟩ : (agreement j m p ⊓ agreement j m q).con ≤
+    coord j p ⊓ coord j q) e)
 
-theorem relative_jonsson (rcd : RCD T) (inc : ∀ B, K B → ModelsOf T B)
-    (h : 𝕍ᵣ T K A) (r : RSI T A) : ℍᵣ T (𝕊 (ℙᵤ K)) A := by
+theorem relative_jonsson (rcd : RelativelyCongruenceDistributive T) (inc : ∀ B, K B → ModelsOf T B)
+    (h : 𝕍ᵣ T K A) (r : RelativelySubdirectlyIrreducible T A) : ℍᵣ T (𝕊 (ℙᵤ K)) A := by
   obtain ⟨a,D,⟨_,⟨J,B,k,rfl⟩,j,inj⟩,f,onto⟩ := h
   have d : ModelsOf T D := fun c t =>
     separated ((sub_product_iff (K := K) (A := D)).mp ⟨_,⟨J,B,k,rfl⟩,j,inj⟩) fun E e => inc E e c t
@@ -109,8 +76,8 @@ theorem relative_jonsson (rcd : RCD T) (inc : ∀ B, K B → ModelsOf T B)
   obtain ⟨x,rfl⟩ := onto y
   exact ⟨g.ker.mkQ x,rfl⟩
 
-theorem finite_relative_jonsson (rcd : RCD T) (inc : ∀ B, K B → ModelsOf T B)
-    (fin : FiniteGenerators K) (h : 𝕍ᵣ T K A) (r : RSI T A) : ℍᵣ T (𝕊 K) A := by
+theorem finite_relative_jonsson (rcd : RelativelyCongruenceDistributive T) (inc : ∀ B, K B → ModelsOf T B)
+    (fin : FiniteGenerators K) (h : 𝕍ᵣ T K A) (r : RelativelySubdirectlyIrreducible T A) : ℍᵣ T (𝕊 K) A := by
   obtain ⟨a,D,⟨_,⟨J,B,U,k,rfl⟩,j,hj⟩,f,hf⟩ := relative_jonsson rcd inc h r
   obtain ⟨E,t,g,hg⟩ := finite_ultra fin U k
   exact ⟨a,D,⟨E,t,g.comp j,fun _ _ e => hj (hg e)⟩,f,hf⟩
@@ -118,7 +85,7 @@ theorem finite_relative_jonsson (rcd : RCD T) (inc : ∀ B, K B → ModelsOf T B
 /-- For quasivariety generation, a monolith pair already singles out one
 ultraproduct. This argument needs no distributivity. -/
 theorem quasi_jonsson (inc : ∀ B, K B → ModelsOf T B)
-    (h : ℚ K A) (r : RSI T A) : 𝕊 (ℙᵤ K) A := by
+    (h : ℚ K A) (r : RelativelySubdirectlyIrreducible T A) : 𝕊 (ℙᵤ K) A := by
   have a : ModelsOf T A := fun c t =>
     separated (sub_product_iff.mp h) (ultraproduct fun B k => inc B k c t)
   obtain ⟨x,y,n,k⟩ := (rsi_pair a).mp r
@@ -130,7 +97,7 @@ theorem quasi_jonsson (inc : ∀ B, K B → ModelsOf T B)
     g (k (Rel.kernel f m) z) : Rel.kernel f m ≤ ⊥) e)
 
 theorem finite_quasi_jonsson (inc : ∀ B, K B → ModelsOf T B)
-    (fin : FiniteGenerators K) (h : ℚ K A) (r : RSI T A) : 𝕊 K A := by
+    (fin : FiniteGenerators K) (h : ℚ K A) (r : RelativelySubdirectlyIrreducible T A) : 𝕊 K A := by
   obtain ⟨_,⟨J,B,U,k,rfl⟩,j,hj⟩ := quasi_jonsson inc h r
   obtain ⟨E,t,g,hg⟩ := finite_ultra fin U k
   exact ⟨E,t,g.comp j,fun _ _ e => hj (hg e)⟩

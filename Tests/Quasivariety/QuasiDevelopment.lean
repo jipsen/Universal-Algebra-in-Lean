@@ -1,3 +1,4 @@
+import UniversalAlgebra.Finite.QuasiSearch
 import UniversalAlgebra.Derive.Quasivariety
 import UniversalAlgebra.Relative.RCD
 import Tests.Quasivariety.Quasi
@@ -81,7 +82,7 @@ theorem cross (i j : Fin 3) (n : i ≠ j) :
   exact (Rel.zero (T := noneT) (A := three) (fun _ t => False.elim t)).mpr
     (eq i j x y n (p h) (q h))
 
-theorem sets_not_rcd : ¬ RCD noneT := by
+theorem sets_not_rcd : ¬ RelativelyCongruenceDistributive noneT := by
   intro h
   let a := splitAt 0
   let b := splitAt 1

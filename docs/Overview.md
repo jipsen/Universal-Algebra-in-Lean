@@ -26,5 +26,5 @@ theorem, use `import UniversalAlgebra.Variety.HSP`.
 | [Derive](../UniversalAlgebra/Derive.lean) | [Generating declarations](Declarations.md) |
 
 The [Mathlib package](Mathlib.md) depends on the core library. The core can
-be used independently. See [Contributing](Contributing.md) for build commands,
-the compatibility modules and where to put new results.
+be used independently. See [Contributing](Contributing.md) for build commands
+and where to put new results.

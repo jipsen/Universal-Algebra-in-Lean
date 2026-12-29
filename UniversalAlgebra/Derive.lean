@@ -1,9 +1,13 @@
 import UniversalAlgebra.Derive.Algebra
+import UniversalAlgebra.Derive.Clauses
+import UniversalAlgebra.Derive.Declaration
 import UniversalAlgebra.Derive.ElabSupport
 import UniversalAlgebra.Derive.Free
 import UniversalAlgebra.Derive.Generate
 import UniversalAlgebra.Derive.Horn
 import UniversalAlgebra.Derive.Induction
+import UniversalAlgebra.Derive.Interpretation
 import UniversalAlgebra.Derive.Presented
 import UniversalAlgebra.Derive.Quasivariety
 import UniversalAlgebra.Derive.Reflect
+import UniversalAlgebra.Derive.Signature

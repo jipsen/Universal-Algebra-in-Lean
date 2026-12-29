@@ -41,36 +41,24 @@ theorem localMap {K : ClassOf.{s,r,v} L} (h : Models (Laws K) A)
 
 variable {K : ClassOf.{s,r,max s r u} L} {M : Obj.{s,r,max s r u} L}
 theorem representation (h : Models (Laws K) M) : 𝕌 K M := by
-  -- Separate lists allow either side of the diagram to be empty.
-  let J := List (Row M) × List (Negative M)
-  obtain ⟨U,hu⟩ := (Quasi.cones J).extend (by rintro ⟨l,t⟩; exact t l (fun _ k => k))
-  obtain ⟨B,b⟩ := Classical.skolem.mp (fun i : List J =>
-    localMap h (i.flatMap Prod.fst) (i.flatMap Prod.snd))
-  obtain ⟨g,k⟩ := Classical.skolem.mp (fun i => (b i).2)
+  -- Tag positive and negative requirements so either side may be empty.
+  let ok := fun (D : Obj.{s,r,max s r u} L) (f : M → D) (w : Row M ⊕ Negative M) =>
+    Sum.elim (Row.OK D f) (fun a : Negative M => ¬ D.trueAt (a.val.map f)) w
+  obtain ⟨U,B,b,g,_,rows⟩ := IndexFilter.realizeDiagram K (fun D (_ : M → D) => True) ok (by
+    intro l
+    obtain ⟨D,k,f,p,q⟩ := localMap h (l.filterMap Sum.getLeft?) (l.filterMap Sum.getRight?)
+    refine ⟨D,k,f,trivial,?_⟩
+    rintro (w|a) t
+    · exact p w (List.mem_filterMap.mpr ⟨_,t,rfl⟩)
+    · exact q a (List.mem_filterMap.mpr ⟨_,t,rfl⟩))
   let d := agreement U B
   let t : M → pi B := fun x i => g i x
-  have row (w : Row M) : U.mem (fun i => Row.OK (B i) (g i) w) :=
-    hu _ ⟨[([w],[])],fun i l => (k i).1 w (List.mem_flatMap.mpr
-      ⟨([w],[]),l (by simp),by simp⟩)⟩
-  let f : Hom M (ultra U B) := {
-    toFun := d.q.toFun ∘ t
-    map_op := by
-      intro m op x
-      apply Eq.trans _ (d.q.map_op op (t ∘ x))
-      apply d.eqPart.mkQ_eq_mkQ.mpr
-      exact row (.op op x)
-    preserve := by
-      intro m p x z
-      apply (d.exact_q (.rel p (t ∘ x))).mpr
-      exact row (.rel p x z) }
-  refine ⟨_,⟨_,B,U,fun i => (b i).1,rfl⟩,f,f.embeds_iff.mpr ?_⟩
+  let f := diagramHom (M := M) U B g (fun w => rows (.inl w))
+  refine ⟨_,⟨_,B,U,b,rfl⟩,f,f.embeds_iff.mpr ?_⟩
   intro a e
   apply Classical.byContradiction
   intro n
-  let w : Negative M := ⟨a,n⟩
-  have neg : U.mem (fun i => ¬ (B i).trueAt (a.map (g i))) :=
-    hu _ ⟨[([],[w])],fun i l => (k i).2 w (List.mem_flatMap.mpr
-      ⟨([],[w]),l (by simp),by simp⟩)⟩
+  have neg : U.mem (fun i => ¬ (B i).trueAt (a.map (g i))) := rows (.inr ⟨a,n⟩)
   have pos := (d.exact_q (a.map t)).mp (by rw [Fact.map_map]; exact e)
   change U.mem (fun i => (B i).trueAt ((a.map t).map (proj B i).toFun)) at pos
   obtain ⟨i,y,z⟩ := U.witness (U.both pos neg)

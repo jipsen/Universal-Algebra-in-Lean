@@ -107,23 +107,42 @@ def homs (s : Alphabet L) : Enum (Hom D.obj E.obj) := by
 
 def Same (A B : Obj.{0,0,0} L) := ∃ f : Hom A B, f.Embeds ∧ f.Onto
 
-def isoTest (s : Alphabet L) : Decidable (Same D.obj E.obj) := by
+def injectiveTest (f : Hom D.obj E.obj) : Decidable (∀ ⦃x y⦄, f x = f y → x = y) := by
   letI := D.eq
   letI := E.eq
-  refine @Enum.some _ (homs D E s) _ fun f => ?_
-  let P := ∀ x y, f x = f y → x = y
+  haveI : Decidable (∀ x y, f x = f y → x = y) := @Enum.all _ D.el _ fun _ => D.el.all _
+  exact decidable_of_iff (∀ x y, f x = f y → x = y)
+    ⟨fun h x y => h x y,fun h _ _ e => h e⟩
+
+def surjectiveTest (f : Hom D.obj E.obj) : Decidable f.Onto := by
+  letI := E.eq
+  exact @Enum.all _ E.el _ fun _ => D.el.some _
+
+def strongTest (s : Alphabet L) (f : Hom D.obj E.obj) : Decidable f.Strong := by
   let Q := ∀ i : Σ n, L.Rel n, ∀ x : Fin i.1 → D.obj, E.obj.rel i.2 (f.toFun ∘ x) → D.obj.rel i.2 x
-  let R := ∀ y, ∃ x, f x = y
-  haveI : Decidable P := @Enum.all _ D.el _ fun _ => D.el.all _
   haveI : Decidable Q := by
     refine @Enum.all _ s.rels _ fun i => @Enum.all _ (D.el.tuples i.1) _ fun t => ?_
     letI := D.test i.2 t
     letI := E.test i.2 (f.toFun ∘ t)
     exact inferInstance
-  haveI : Decidable R := @Enum.all _ E.el _ fun _ => D.el.some _
-  exact decidable_of_iff ((P ∧ Q) ∧ R)
-    ⟨fun h => ⟨⟨fun x y => h.1.1 x y,fun {n} p => h.1.2 ⟨n,p⟩⟩,h.2⟩,
-     fun h => ⟨⟨fun _ _ e => h.1.1 e,fun i => h.1.2 i.2⟩,h.2⟩⟩
+  exact decidable_of_iff Q ⟨fun h {n} p => h ⟨n,p⟩,fun h i => h i.2⟩
+
+def embeddingTest (s : Alphabet L) (f : Hom D.obj E.obj) : Decidable f.Embeds := by
+  letI := injectiveTest D E f
+  letI := strongTest D E s f
+  unfold Hom.Embeds
+  exact inferInstance
+
+def isomorphismTest (s : Alphabet L) (f : Hom D.obj E.obj) : Decidable (f.Embeds ∧ f.Onto) := by
+  letI := embeddingTest D E s f
+  letI := surjectiveTest D E f
+  exact inferInstance
+
+def embedTest (s : Alphabet L) : Decidable (∃ f : Hom D.obj E.obj, f.Embeds) :=
+  @Enum.some _ (homs D E s) _ (embeddingTest D E s)
+
+def isoTest (s : Alphabet L) : Decidable (Same D.obj E.obj) :=
+  @Enum.some _ (homs D E s) _ (isomorphismTest D E s)
 
 def unique (s : Alphabet L) : List (Table L) → List (Table L)
   | [] => []

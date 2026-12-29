@@ -77,7 +77,7 @@ theorem masks_iff (ops : Enum (Σ n, S n)) (L : List (Table S))
 
 /-- A sufficient catalogue condition for computing the entire lattice. -/
 def CoversRSI (T : Clause S → Prop) (L : List (Table S)) :=
-  ∀ U : SubQ T, ∀ A, U.members A → RSI (Laws U.members) A →
+  ∀ U : SubQ T, ∀ A, U.members A → RelativelySubdirectlyIrreducible (Laws U.members) A →
     ∃ D ∈ L, Same A D.alg
 
 theorem transfer {U : SubQ T} {A B} (h : U.members A) (s : Same A B) : U.members B := by

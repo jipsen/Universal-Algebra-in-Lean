@@ -29,6 +29,16 @@ def graphTable (b : Bool) : Table Graph.sig :=
       · exact isFalse id
       · exact inferInstanceAs (Decidable (t 0 ≠ t 1))⟩
 
+-- This bijection preserves edges but fails to reflect them.
+#guard @decide _ (injectiveTest (graphTable false) (graphTable true) Tests.Horn.inclusion)
+#guard @decide _ (surjectiveTest (graphTable false) (graphTable true) Tests.Horn.inclusion)
+#guard !(@decide _ (strongTest (graphTable false) (graphTable true) Tests.Horn.graph Tests.Horn.inclusion))
+#guard !(@decide _ (embeddingTest (graphTable false) (graphTable true) Tests.Horn.graph Tests.Horn.inclusion))
+#guard !(@decide _ (isomorphismTest (graphTable false) (graphTable true) Tests.Horn.graph Tests.Horn.inclusion))
+#guard @decide _ (isomorphismTest emptyGraph emptyGraph Tests.Horn.graph (Hom.identity _))
+#guard @decide _ (embedTest emptyGraph (graphTable true) Tests.Horn.graph)
+#guard !(@decide _ (isoTest emptyGraph (graphTable true) Tests.Horn.graph))
+
 def inside (D : Table Graph.sig) (ds : List (Table Graph.sig)) :=
   @decide _ (membership D Tests.Horn.graph ds)
 #guard inside emptyGraph [graphTable true]

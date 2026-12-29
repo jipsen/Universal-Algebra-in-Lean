@@ -74,17 +74,14 @@ theorem local_map {K : ClassOf.{s,r,v} L} (h : Models (Laws K) A)
   rw [Fact.map_map,Fact.fix a (A.eval d ∘ Term.var ∘ e) (fun x hx => k x (List.mem_append_left _ hx))] at z
   exact n z
 
-variable {K : ClassOf.{s,r,max s r u} L} {M : Obj.{s,r,max s r u} L}
-theorem separates_ultra (h : Models (Laws K) M) : Separates (ℙᵤ K) M := by
-  intro a n
-  obtain ⟨U,hu⟩ := (Quasi.cones (Row M)).extend (by rintro ⟨l,t⟩; exact t l (fun _ k => k))
-  obtain ⟨B,b⟩ := Classical.skolem.mp (local_map h a n)
-  obtain ⟨g,k⟩ := Classical.skolem.mp (fun i => (b i).2)
+/-- A family respecting each positive row almost everywhere induces a homomorphism. -/
+def diagramHom {I : Type u} {M : Obj.{s,r,u} L} (U : Ultra I)
+    (B : I → Obj.{s,r,u} L) (g : ∀ i, M → B i)
+    (row : ∀ w : Row M, U.mem (fun i => Row.OK (B i) (g i) w)) :
+    Hom M (ultra U B) := by
   let d := agreement U B
   let t : M → pi B := fun x i => g i x
-  have row (w : Row M) : U.mem (fun i => Row.OK (B i) (g i) w) :=
-    hu _ ⟨[w],fun i l => (k i).2 w (l (by simp))⟩
-  let f : Hom M (ultra U B) := {
+  exact {
     toFun := d.q.toFun ∘ t
     map_op := by
       intro m op x
@@ -95,7 +92,17 @@ theorem separates_ultra (h : Models (Laws K) M) : Separates (ℙᵤ K) M := by
       intro m p x z
       apply (d.exact_q (.rel p (t ∘ x))).mpr
       exact row (.rel p x z) }
-  refine ⟨_,⟨_,B,U,fun i => (b i).1,rfl⟩,f,?_⟩
+
+variable {K : ClassOf.{s,r,max s r u} L} {M : Obj.{s,r,max s r u} L}
+theorem separates_ultra (h : Models (Laws K) M) : Separates (ℙᵤ K) M := by
+  intro a n
+  obtain ⟨U,B,b,g,k,row⟩ := IndexFilter.realizeDiagram K
+    (fun D (f : M → D) => ¬ D.trueAt (a.map f)) (fun D f (w : Row M) => Row.OK D f w)
+    (local_map h a n)
+  let d := agreement U B
+  let t : M → pi B := fun x i => g i x
+  let f := diagramHom U B g row
+  refine ⟨_,⟨_,B,U,b,rfl⟩,f,?_⟩
   intro e
   have z : d.quotient.trueAt ((a.map t).map d.q.toFun) := by
     rw [Fact.map_map]
@@ -104,7 +111,7 @@ theorem separates_ultra (h : Models (Laws K) M) : Separates (ℙᵤ K) M := by
   change U.mem (fun i => (B i).trueAt ((a.map t).map (proj B i).toFun)) at g'
   obtain ⟨i,p⟩ := U.witness g'
   rw [Fact.map_map] at p
-  exact (k i).1 p
+  exact k i p
 
 theorem generated (K : ClassOf.{s,r,max s r u} L) :
     ℚ K = (Models (Laws K) : ClassOf.{s,r,max s r u} L) := by

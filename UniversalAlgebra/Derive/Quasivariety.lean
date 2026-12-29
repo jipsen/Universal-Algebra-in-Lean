@@ -1,5 +1,6 @@
-import UniversalAlgebra.Finite.QuasiSearch
-import UniversalAlgebra.Derive.Horn
+import UniversalAlgebra.Quasivariety.QuasiTheory
+import UniversalAlgebra.Finite.ClauseTest
+import UniversalAlgebra.Derive.Clauses
 
 namespace UniversalAlgebra.Quasi
 open Birkhoff Search
@@ -81,11 +82,7 @@ private def generate (id : Ident) : CommandElabM Unit := do
       change ∀ a ∈ $(ref `laws), Holds ($(ref `toAlg) c) a
       unfold $(ref `laws)
       exact $pr))
-    let mut fields := #[]
-    for op in fs do
-      let sym := mkCIdent (cls ++ `Func ++ op.field)
-      let t ← abstractArgs op.arity fun x => `(@Ops.act _ _ M.model.ops _ $sym $x)
-      fields := fields.push (← `(structInstField| $(mkIdent op.field):ident := $t))
+    let mut fields ← operationFields (cls ++ `Func) fs (← `(@Ops.act _ _ M.model.ops))
     for l in laws, i in [:laws.size] do
       let mut h ← `(List.Mem.head _)
       for _ in [:i] do h ← `(List.Mem.tail _ $h)
@@ -103,12 +100,6 @@ private def generate (id : Ident) : CommandElabM Unit := do
 
 elab "derive_quasiequational " id:ident : command => generate id
 elab "quasiequational " decl:command : command => do
-  unless decl.raw.isOfKind ``Parser.Command.declaration &&
-      decl.raw[1].isOfKind ``Parser.Command.structure &&
-      decl.raw[1][0].isOfKind ``Parser.Command.classTk do
-    throwError "expected a class declaration"
-  let id : Ident := ⟨decl.raw[1][1][0]⟩
-  elabCommand decl
-  generate id
+  generate (← declareClass decl)
 
 end UniversalAlgebra.Quasi

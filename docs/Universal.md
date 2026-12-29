@@ -40,7 +40,7 @@ matrices, use `UC.QF.clauses`. Normalization can grow exponentially.
 | Representation | `UC.localMap`, `UC.representation`, `UC.generated` | [Representation](../UniversalAlgebra/Universal/Representation.lean) |
 | Closure | `extensive`, `monotone`, `idempotent`, `least`, `fixed`, `closed_iff` in UC | [Representation](../UniversalAlgebra/Universal/Representation.lean) |
 | Theory lattice | `UC.UniversalClass`, `UC.ClosedTheory`, `UC.duality`, `UC.compactness`, `UC.algebraic`, `UC.dually_algebraic` | [Lattice](../UniversalAlgebra/Universal/Lattice.lean) |
-| Class hierarchy | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, `uq`, `qu`, `uv`, `vu`, `qv`, `vq` | [Hierarchy](../UniversalAlgebra/Universal/Hierarchy.lean) |
+| Class hierarchy | `UC.le_horn`, `UC.le_quasi`, `Birkhoff.universal_iff`, [six absorption identities](../Tests/Universal/Absorption.lean) | [Hierarchy](../UniversalAlgebra/Universal/Hierarchy.lean) |
 | Membership | `Finite.universalTest`, `theoryTest`, `embedTest`, `universal_iff`, `membership` | [Finite search](../UniversalAlgebra/Universal/Finite.lean) |
 | Examples | `UC.Chain`, `UC.Conservative`, `UC.ResiduatedChain`, `UC.conservative_not_horn` | [Examples](../UniversalAlgebra/Universal/Examples.lean) |
 | Declarations | `universal class`, `derive_universal` | [Declaration generator](../UniversalAlgebra/Derive/Horn.lean) |

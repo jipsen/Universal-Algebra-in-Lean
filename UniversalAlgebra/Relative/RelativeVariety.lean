@@ -21,8 +21,8 @@ theorem large_id {I : Type u} {B : I → Alg S} (U : Ultra I)
   let f := Algebra.proj B i
   exact (f.map_term σ l).trans ((law _ k (f.toFun ∘ σ)).trans (f.map_term σ r).symm)
 
-theorem rsi_union (cd : RCD T) (k : ∀ B, K B → ModelsOf T B)
-    (l : ∀ B, L B → ModelsOf T B) (r : RSI T A)
+theorem rsi_union (cd : RelativelyCongruenceDistributive T) (k : ∀ B, K B → ModelsOf T B)
+    (l : ∀ B, L B → ModelsOf T B) (r : RelativelySubdirectlyIrreducible T A)
     (h : 𝕍ᵣ T (fun B => K B ∨ L B) A) : 𝕍ᵣ T K A ∨ 𝕍ᵣ T L A := by
   obtain ⟨a,D,⟨_,⟨I,F,U,t,rfl⟩,j,i⟩,f,o⟩ :=
     relative_jonsson cd (fun B b => b.elim (k B) (l B)) h r
@@ -78,14 +78,14 @@ theorem meet_iff (U V : RelVar T) :
   · exact h.1
   · exact h.2
 
-theorem join_points (cd : RCD T) (r : RSI T A) (U V : RelVar T) :
+theorem join_points (cd : RelativelyCongruenceDistributive T) (r : RelativelySubdirectlyIrreducible T A) (U V : RelVar T) :
     (U ⊔ V).members A ↔ U.members A ∨ V.members A := by
   obtain ⟨l,g⟩ := join_le.mp (refl (U ⊔ V))
   exact ⟨fun h => (rsi_union cd U.below V.below r ((join_iff U V).mp h)).imp
     (U.closed A) (V.closed A),fun h => h.elim (l A) (g A)⟩
 
 theorem order_points (U V : RelVar T) :
-    U ≤ V ↔ ∀ B, RSI T B → U.members B → V.members B := by
+    U ≤ V ↔ ∀ B, RelativelySubdirectlyIrreducible T B → U.members B → V.members B := by
   refine ⟨fun h B _ => h B,?_⟩
   intro h B b
   have sd : 𝕊𝔻 (points T) B := by rw [representation]; exact U.below B b
@@ -95,7 +95,7 @@ theorem order_points (U V : RelVar T) :
       (fun x y ne => ⟨B,b,Hom.id _,ne⟩),(Algebra.proj F i).comp e,g.onto i⟩⟩)
   exact V.closed _ ⟨U.below B b,⟨B,⟨_,⟨I,F,t,rfl⟩,e,g.injective⟩,Hom.id _,fun x => ⟨x,rfl⟩⟩⟩
 
-theorem distributive (cd : RCD T) (U V W : RelVar T) :
+theorem distributive (cd : RelativelyCongruenceDistributive T) (U V W : RelVar T) :
     U ⊓ (V ⊔ W) = (U ⊓ V) ⊔ (U ⊓ W) := by
   apply antisymm <;> apply (order_points _ _).mpr <;> intro B r <;>
     simp only [meet_iff,join_points cd r,and_or_left] <;> exact fun h => h

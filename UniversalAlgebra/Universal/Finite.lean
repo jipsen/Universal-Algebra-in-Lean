@@ -3,7 +3,7 @@ import UniversalAlgebra.Horn.Finite
 
 namespace UniversalAlgebra.Horn.Finite
 open Search
-variable {L : Signature.{0,0}} (D E : Table L)
+variable {L : Signature.{0,0}} (D : Table L)
 
 def universalTest (c : UniversalClause L) : Decidable (UC.Holds D.obj c) := by
   refine @Enum.all _ (D.el.tuples c.n) _ fun ρ => ?_
@@ -14,22 +14,6 @@ def universalTest (c : UniversalClause L) : Decidable (UC.Holds D.obj c) := by
 def theoryTest (cs : List (UniversalClause L)) :
     Decidable (UC.Models (fun c => c ∈ cs) D.obj) :=
   @List.decidableBAll _ (UC.Holds D.obj) (universalTest D) cs
-
-def embedTest (s : Alphabet L) : Decidable (∃ f : Hom D.obj E.obj, f.Embeds) := by
-  letI := D.eq
-  letI := E.eq
-  refine @Enum.some _ (homs D E s) _ fun f => ?_
-  let P := ∀ x y, f x = f y → x = y
-  let Q := ∀ i : Σ n, L.Rel n, ∀ x : Fin i.1 → D.obj, E.obj.rel i.2 (f.toFun ∘ x) → D.obj.rel i.2 x
-  haveI : Decidable P := @Enum.all _ D.el _ fun _ => D.el.all _
-  haveI : Decidable Q := by
-    refine @Enum.all _ s.rels _ fun i => @Enum.all _ (D.el.tuples i.1) _ fun t => ?_
-    letI := D.test i.2 t
-    letI := E.test i.2 (f.toFun ∘ t)
-    exact inferInstance
-  exact decidable_of_iff (P ∧ Q)
-    ⟨fun h => ⟨fun x y => h.1 x y,fun {n} p => h.2 ⟨n,p⟩⟩,
-     fun h => ⟨fun _ _ e => h.1 e,fun i => h.2 i.2⟩⟩
 
 def rows (s : Alphabet L) : Enum (Row D.obj) := by
   let P := fun a : Slot L.Rel D.obj => D.obj.rel a.2.1 a.2.2

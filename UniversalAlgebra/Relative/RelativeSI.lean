@@ -24,15 +24,15 @@ theorem meet_cmi (a : Rel T A) :
   (basis T A).meet_cmi supports a
 end Rel
 
-def RSI (T : Clause S → Prop) (A : Alg S) := (⊥ : Rel T A).CMI
+def RelativelySubdirectlyIrreducible (T : Clause S → Prop) (A : Alg S) := (⊥ : Rel T A).CMI
 
-theorem rsi_pair (h : ModelsOf T A) : RSI T A ↔
+theorem rsi_pair (h : ModelsOf T A) : RelativelySubdirectlyIrreducible T A ↔
     ∃ x y : A, x ≠ y ∧ ∀ d : Rel T A, ¬ d ≤ ⊥ → d.con.r x y := by
-  rw [RSI,Rel.cmi_iff]
+  rw [RelativelySubdirectlyIrreducible,Rel.cmi_iff]
   exact ⟨fun ⟨x,y,n,k⟩ => ⟨x,y,mt (Rel.zero h).mpr n,fun d => k d (bot_le _)⟩,
     fun ⟨x,y,n,k⟩ => ⟨x,y,mt (Rel.zero h).mp n,fun d _ => k d⟩⟩
 
-theorem factor_rsi (a : Rel T A) (h : a.CMI) : RSI T (factor A a.con) := by
+theorem factor_rsi (a : Rel T A) (h : a.CMI) : RelativelySubdirectlyIrreducible T (factor A a.con) := by
   obtain ⟨x,y,n,k⟩ := (Rel.cmi_iff a).mp h
   let q := a.con.mkQ
   refine (rsi_pair a.model).mpr ⟨q x,q y,mt a.con.mkQ_eq_mkQ.mp n,?_⟩
@@ -49,7 +49,7 @@ theorem factor_rsi (a : Rel T A) (h : a.CMI) : RSI T (factor A a.con) := by
   obtain ⟨j,rfl⟩ := a.con.mkQ_surjective v
   exact (Rel.zero a.model).mpr (a.con.mkQ_eq_mkQ.mpr (r (d.con.mkQ_eq_mkQ.mpr e)))
 
-def points (T : Clause S → Prop) : ClassOf S := fun A => ModelsOf T A ∧ RSI T A
+def points (T : Clause S → Prop) : ClassOf S := fun A => ModelsOf T A ∧ RelativelySubdirectlyIrreducible T A
 
 theorem representation (T : Clause S → Prop) : 𝕊𝔻 (points T) = ModelsOf T := by
   funext A
@@ -69,7 +69,7 @@ theorem representation (T : Clause S → Prop) : 𝕊𝔻 (points T) = ModelsOf 
     exact g (d.con.mkQ_eq_mkQ.mp (congrFun e ⟨d,k⟩))
   · exact fun i => i.val.con.mkQ_surjective
 
-theorem coordinate (h : ModelsOf T A) : RSI T A ↔
+theorem coordinate (h : ModelsOf T A) : RelativelySubdirectlyIrreducible T A ↔
     ∀ {I : Type u} (B : I → Alg S), (∀ i, ModelsOf T (B i)) →
       ∀ e : Algebra.Hom A (Algebra.pi B), Algebra.Subdirect e →
         ∃ i, ∀ ⦃x y⦄, e x i = e y i → x = y := by

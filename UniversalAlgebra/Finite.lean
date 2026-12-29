@@ -1,3 +1,4 @@
+import UniversalAlgebra.Finite.ClauseTest
 import UniversalAlgebra.Finite.Compute
 import UniversalAlgebra.Finite.Downsets
 import UniversalAlgebra.Finite.Enumeration

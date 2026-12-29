@@ -2,8 +2,8 @@ import UniversalAlgebra.Derive.Induction
 import UniversalAlgebra.Derive.Presented
 import UniversalAlgebra.Derive.Free
 import UniversalAlgebra.Derive.Algebra
-import UniversalAlgebra.Derive.Reflect
-import UniversalAlgebra.Derive.ElabSupport
+import UniversalAlgebra.Derive.Declaration
+import UniversalAlgebra.Derive.Interpretation
 
 /-!
 # From a class presentation to an algebraic theory
@@ -15,41 +15,18 @@ The products below use the same generic theorem for every generated theory.
 namespace UniversalAlgebra.Generate
 open Lean Elab Command Parser.Term Reflect ElabSupport
 
-private partial def encode (sym : Name) (t : Tree) : CommandElabM Lean.Term := do
-  match t with
-  | .var i => `(UniversalAlgebra.Term.var $(numeral i))
-  | .app field args =>
-    let ts ← args.mapM (encode sym)
-    let v ← tuple ts
-    `(UniversalAlgebra.Term.app $(mkCIdent (sym ++ field)) $v)
-
 private def declareTheory (cls : Name) (p : Presentation) : CommandElabM Unit := do
-  let symId := mkIdent (cls ++ `Sym)
-  let ctors ← p.ops.mapM fun op => do
-    let field := mkIdent op.field
-    `(Parser.Command.ctor| | $field:ident : $symId $(numeral op.arity))
-  elabCommand (← `(inductive $symId:ident : Nat → Type where
-    $ctors:ctor*))
+  family (cls ++ `Sym) p.ops
   let lawId := mkIdent (cls ++ `Law)
   let sym := mkCIdent (cls ++ `Sym)
   let laws ← p.laws.mapM fun law => do
     let field := mkIdent law.field
-    let l ← encode (cls ++ `Sym) law.lhs
-    let r ← encode (cls ++ `Sym) law.rhs
+    let l ← encodeTerm (cls ++ `Sym) law.lhs
+    let r ← encodeTerm (cls ++ `Sym) law.rhs
     `(Parser.Command.ctor| | $field:ident : $lawId $(numeral law.arity) $l $r)
   elabCommand (← `(inductive $lawId:ident :
       (m : Nat) → UniversalAlgebra.Term $sym m → UniversalAlgebra.Term $sym m → Prop where
     $laws:ctor*))
-
--- A parent projection path gives an explicit term even when more than one
--- instance for the carrier is in scope.
-private def project (path : Array Name) (field : Name) (arity : Nat) :
-    CommandElabM Lean.Term := do
-  let mut parent ← `(c)
-  for f in path do
-    parent ← `(@$(mkCIdent f) A $parent)
-  let args ← (Array.range arity).mapM fun i => `(_xs $(numeral i))
-  `(fun _xs => @$(mkCIdent field) A $parent $args*)
 
 -- Interpret each symbol by its original projection. Each reflected axiom
 -- reduces to a projection of the corresponding law, applied to the valuation.
@@ -57,15 +34,12 @@ private def forward (cls : Name) (p : Presentation) : CommandElabM Unit := do
   let cId := mkCIdent cls
   let sym := mkCIdent (cls ++ `Sym)
   let law := mkCIdent (cls ++ `Law)
-  let casesOn := mkCIdent (cls ++ `Sym.casesOn)
   let recId := mkCIdent (cls ++ `Law.rec)
-  let ops ← p.ops.mapM fun op => project op.path op.proj op.arity
-  let laws ← p.laws.mapM fun l => project l.path l.proj l.arity
+  let act ← reader (cls ++ `Sym) p.ops (← `(A))
+  let laws ← p.laws.mapM fun l => do
+    let rhs ← projectField ⟨l.field,l.arity,l.proj,l.path⟩ #[]
+    `(fun xs => $rhs)
   let opId := mkIdent (cls ++ `toOps)
-  -- With no constructors, Lean regards the indices as parameters.
-  -- Empty elimination works regardless of the resulting recursor signature.
-  let act ← if ops.isEmpty then `(fun {_} f => nomatch f)
-    else `(fun {n} f => @$casesOn (fun k _ => (Fin k → A) → A) n f $ops*)
   elabCommand (← `(abbrev $opId:ident {A : Type _} (c : $cId A) :
       UniversalAlgebra.Ops $sym A where
     act := $act))
@@ -84,12 +58,7 @@ private def forward (cls : Name) (p : Presentation) : CommandElabM Unit := do
 -- Curry the model's interpretation into fields. Instantiate the semantic
 -- equations on a tuple of variables, then push evaluation through each tuple.
 private def backward (cls : Name) (p : Presentation) : CommandElabM Unit := do
-  let mut fs := #[]
-  for op in p.ops do
-    let field := mkIdent op.field
-    let sym := mkCIdent (cls ++ `Sym ++ op.field)
-    let rhs ← abstractArgs op.arity fun v => `(@UniversalAlgebra.Ops.act _ A M.ops _ $sym $v)
-    fs := fs.push (← `(structInstField| $field:ident := $rhs))
+  let mut fs ← operationFields (cls ++ `Sym) p.ops (← `(@UniversalAlgebra.Ops.act _ A M.ops))
   for law in p.laws do
     let field := mkIdent law.field
     let ax := mkCIdent (cls ++ `Law ++ law.field)
@@ -182,13 +151,7 @@ elab "derive_theory " id:ident : command => generate id false
 
 /-- Declare an ordinary class and derive its full algebra and deduction API. -/
 elab "equational " decl:command : command => do
-  unless decl.raw.isOfKind ``Parser.Command.declaration &&
-      decl.raw[1].isOfKind ``Parser.Command.structure &&
-      decl.raw[1][0].isOfKind ``Parser.Command.classTk do
-    throwError "expected a class declaration"
-  let id : Ident := ⟨decl.raw[1][1][0]⟩
-  elabCommand decl
-  generate id true
+  generate (← declareClass decl) true
 
 private partial def displayTerm : Tree → String
   | .var i => s!"x{i}"

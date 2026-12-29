@@ -28,3 +28,12 @@ The [published catalogue](../Catalogue) retains its existing URLs.
 The [enumerator](../tools/enumeration/residuated.py) also generates
 [ResiduatedCatalogue.lean](../Examples/Residuated/ResiduatedCatalogue.lean).
 Regenerate that file when the tables change.
+
+## Testing a specific homomorphism
+
+In `UniversalAlgebra.Horn.Finite`, use `injectiveTest`, `surjectiveTest` and
+`strongTest` to check injectivity, surjectivity and reflection of relations.
+`embeddingTest` checks injectivity and reflection. `isomorphismTest` also
+requires surjectivity. Use `embedTest` or `isoTest` to search over all
+homomorphisms. The [graph tests](../Tests/Universal/Universal.lean) show
+why a bijective homomorphism can fail the reflection test.
